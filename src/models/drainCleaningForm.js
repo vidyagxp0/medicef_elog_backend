@@ -128,6 +128,42 @@ const DrainCleaningForm = sequelize.define("DrainCleaningForm", {
     type: DataTypes.STRING,
     allowNull: true,
   },
+   revision_of_form_id: {
+  type: DataTypes.INTEGER,
+  allowNull: true,
+  },
+
+  parentRecordName: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+
+  revision_number: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
+
+  revision_justification: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+
+  is_revision_locked: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+
+  revision_requested_by: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+
+  revision_requested_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 workflow_state_id: {
   type: DataTypes.INTEGER,
   defaultValue: 1,

@@ -392,13 +392,2052 @@ const ensureCleaningAndDisinfectantColumns = async () => {
     }
   } catch (error) {
     console.error(
-      "CleaningAndDisinfectantRecords migration error:",
+      "CleaningAndDisinfectantRecords migration error:",)}
+    }
+const ensureAreaFoggingRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "areafoggingforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
       error.message
     );
 
     throw error;
   }
 };
+
+const ensureEquipmentUsageRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "equipmentusageforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureInstrumentUsageFormRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "instrumentusageforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDifferentialPressureRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "differentialpressureforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureTempratureProcessFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "tempratureprocessforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureAreaCleaningFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "areacleaningforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDpMonitoringFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "dpmonitoringforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureAhuOperationFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "ahuoperationforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureFoggingSolutionsFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "foggingsolutionforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureFiterCleaningFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "filtercleaningforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureMediaConsumptionFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "mediaconsumptionforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDisinfectantStockFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "disinfectantstockforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureLabAssaySampleFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "labassaysampleforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+    console.log("DailyVerification revision columns checked successfully.");
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureMicrobialLimitFormsFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "microbiallimitforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDispensingBoothFormsRevisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "dispensingboothforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureAutoClaveSterelizationFormsRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "autoclavesterelizationforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureColdChamberFormsRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "coldchamberforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureReturnedFinishedFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "returnedfinishedforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDispensingFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "dispensingforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDrainCleaningFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "draincleaningforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureBreakDownMaintenanceRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "breakdownmaintenanceforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureBalanceUsesFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "balanceusesforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureCleaningAndDisinfectantFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "cleaninganddisinfectantforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+const ensureDailyCalibrationFormRevisionColumns= async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "dailycalibrationforms"
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      {
+        name: "revision_of_form_id",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_number",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+      },
+      {
+        name: "revision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_revision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
+      {
+        name: "revision_requested_by",
+        definition: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        name: "revision_requested_at",
+        definition: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        name: "parentRecordName",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+
 // const ensureUserPasswordPolicyColumns = async () => {
 //   try {
 //     const queryInterface = sequelize.getQueryInterface();
@@ -679,6 +2718,8 @@ const ensureEffectiveChangeAuditTable = async () => {
   }
 };
 
+
+
 // ------------------ AUDIT REVIEW TABLE ------------------
 
 const ensureElogAuditReviewsTable = async () => {
@@ -718,6 +2759,30 @@ const startServer = async () => {
     await ensureCleaningAndDisinfectantColumns();
     await initWorkflowTransitions();
     await inituserRolesSync()
+    await ensureAreaFoggingRevisionColumns();
+    await ensureEquipmentUsageRevisionColumns();
+    await ensureInstrumentUsageFormRevisionColumns(); 
+    await ensureDifferentialPressureRevisionColumns();
+    await ensureTempratureProcessFormsRevisionColumns();
+    await ensureAreaCleaningFormsRevisionColumns();
+    await ensureDpMonitoringFormsRevisionColumns();
+    await ensureAhuOperationFormsRevisionColumns();
+    await ensureFoggingSolutionsFormsRevisionColumns();
+    await ensureFiterCleaningFormsRevisionColumns();
+    await ensureMediaConsumptionFormsRevisionColumns();
+    await ensureDisinfectantStockFormsRevisionColumns();
+    await ensureLabAssaySampleFormsRevisionColumns();
+    await ensureMicrobialLimitFormsFormsRevisionColumns();
+    await ensureDispensingBoothFormsRevisionColumns();
+    await ensureAutoClaveSterelizationFormsRevisionColumns();
+    await ensureColdChamberFormsRevisionColumns();
+    await ensureReturnedFinishedFormRevisionColumns();
+    await ensureDispensingFormRevisionColumns();
+    await ensureDrainCleaningFormRevisionColumns();
+    await ensureBreakDownMaintenanceRevisionColumns();
+    await ensureBalanceUsesFormRevisionColumns();
+    await ensureCleaningAndDisinfectantFormRevisionColumns();
+    await ensureDailyCalibrationFormRevisionColumns();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log(

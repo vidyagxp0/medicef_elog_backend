@@ -60,6 +60,11 @@ exports.InsertDispensing = async (req, res) => {
     FormRecordsArray,
     initiatorDeclaration,
     additionalInfo,
+    initiator_id,
+    initiator_name,
+    revision_of_form_id,
+    parentRecordName,
+    revision_justification,
   } = req.body;
 
   if (!description) {
@@ -103,6 +108,57 @@ exports.InsertDispensing = async (req, res) => {
   const transaction = await sequelize.transaction();
 
   try {
+     const isRevision =
+  revision_of_form_id !== undefined &&
+  revision_of_form_id !== null &&
+  String(revision_of_form_id).trim() !== "";
+
+let parentForm = null;
+let revisionNumber = 0;
+let selectedInitiator = null;
+
+if (isRevision) {
+  const parentFormId = Number(revision_of_form_id);
+
+  if (!revision_justification || !String(revision_justification).trim()) {
+    await transaction.rollback();
+    return res.status(400).json({ error: true, message: "Revision justification is required." });
+  }
+
+  parentForm = await DispensingForm.findOne({
+    where: { form_id: parentFormId },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+
+  if (!parentForm) {
+    await transaction.rollback();
+    return res.status(404).json({ error: true, message: "Parent Area Fogging form not found." });
+  }
+
+  if (parentForm.is_revision_locked) {
+    await transaction.rollback();
+    return res.status(400).json({ error: true, message: "Revision is already locked for this form." });
+  }
+
+  const latest = await DispensingForm.findOne({
+    where: { revision_of_form_id: parentForm.form_id },
+    attributes: ["revision_number"],
+    order: [["revision_number", "DESC"]],
+    transaction,
+  });
+  revisionNumber = Number(latest?.revision_number || 0) + 1;
+
+  selectedInitiator = await User.findOne({
+    where: { user_id: Number(initiator_id), isActive: true },
+    transaction,
+  });
+  if (!selectedInitiator) {
+    await transaction.rollback();
+    return res.status(400).json({ error: true, message: "Selected Initiator not found or inactive." });
+  }
+}
+
     const user = await User.findOne({
       where: { user_id: req.user.userId, isActive: true },
       transaction,
@@ -166,10 +222,27 @@ exports.InsertDispensing = async (req, res) => {
         additionalInfo: additionalInfo,
         area_name: area_name,
         room_id: room_id,
+        initiator_id: isRevision ? selectedInitiator.user_id : user.user_id,
+        initiator_name: isRevision ? selectedInitiator.name : user.name,
+        revision_of_form_id: isRevision ? parentForm.form_id : null,
+        parentRecordName: isRevision ? parentForm.parentRecordName || parentRecordName || null : null,
+        revision_number: isRevision ? revisionNumber : 0,
+        revision_justification: revision_justification,
       },
 
       { transaction },
     );
+        if (isRevision) {
+      await parentForm.update(
+        {
+          is_revision_locked: true,
+          revision_requested_by: user.user_id,
+          revision_requested_at: new Date(),
+          revision_justification: String(revision_justification).trim(),
+        },
+        { transaction }
+      );
+}
 
     const auditTrailEntries = [];
     const reviewerUsers = await getUsersByIdsReviewer(reviewer_id);
