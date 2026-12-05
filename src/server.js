@@ -2739,6 +2739,75 @@ const ensureElogAuditReviewsTable = async () => {
   }
 };
 
+const ensureUserIdentityConstraints = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+
+    const duplicateUserNames = await sequelize.query(
+      `SELECT userName, COUNT(*) AS conflict_count
+       FROM Users
+       WHERE userName IS NOT NULL
+       GROUP BY userName
+       HAVING COUNT(*) > 1`,
+      { type: sequelize.QueryTypes.SELECT }
+    );
+    const duplicateEmployeeIDs = await sequelize.query(
+      `SELECT employeeID, COUNT(*) AS conflict_count
+       FROM Users
+       WHERE employeeID IS NOT NULL
+       GROUP BY employeeID
+       HAVING COUNT(*) > 1`,
+      { type: sequelize.QueryTypes.SELECT }
+    );
+    const [crossFieldRows] = await sequelize.query(
+      `SELECT a.user_id AS user_id_a, a.userName AS user_name_a,
+              b.user_id AS user_id_b, b.employeeID AS employee_id_b
+       FROM Users a
+       JOIN Users b
+         ON b.employeeID = a.userName
+        AND b.user_id <> a.user_id
+       UNION ALL
+       SELECT a.user_id AS user_id_a, a.employeeID AS user_name_a,
+              b.user_id AS user_id_b, b.userName AS employee_id_b
+       FROM Users a
+       JOIN Users b
+         ON b.userName = a.employeeID
+        AND b.user_id <> a.user_id`
+    );
+
+    if (duplicateUserNames.length || duplicateEmployeeIDs.length || crossFieldRows.length) {
+      console.error("[IDENTITY MIGRATION] Conflicting identifiers found:");
+      for (const row of duplicateUserNames) {
+        console.error(`Duplicate userName: ${row.userName} (${row.conflict_count} accounts)`);
+      }
+      for (const row of duplicateEmployeeIDs) {
+        console.error(`Duplicate employeeID: ${row.employeeID} (${row.conflict_count} accounts)`);
+      }
+      for (const row of crossFieldRows) {
+        console.error(`Cross-field identity conflict: user ${row.user_id_a} / user ${row.user_id_b}`);
+      }
+      return;
+    }
+
+    await queryInterface.addIndex("Users", ["userName"], {
+      name: "users_unique_user_name",
+      unique: true,
+    }).catch((error) => {
+      if (!/Duplicate key|already exists/i.test(error.message)) throw error;
+    });
+    await queryInterface.addIndex("Users", ["employeeID"], {
+      name: "users_unique_employee_id",
+      unique: true,
+    }).catch((error) => {
+      if (!/Duplicate key|already exists/i.test(error.message)) throw error;
+    });
+
+    console.log("User Name and Employee ID unique indexes ensured.");
+  } catch (error) {
+    console.error("User identity constraint migration error:", error.message);
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -2746,6 +2815,7 @@ const startServer = async () => {
 
     await sequelize.sync({ alter: false });
     console.log("Tables synchronized");
+    await ensureUserIdentityConstraints();
     await ensureFilterCleaningCheckedAtColumn();
     await ensureEffectiveChangeAuditTable();
     await ensureElogAuditReviewsTable();

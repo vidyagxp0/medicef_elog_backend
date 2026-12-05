@@ -19,12 +19,72 @@ const {
   isPasswordExpired,
   isUserActive,
   MAX_LOGIN_ATTEMPTS,
+  LOCKOUT_MINUTES,
   PASSWORD_EXPIRY_DAYS,
   PASSWORD_HISTORY_COUNT,
 } = require("../utils/passwordPolicy");
 const fs = require("fs");
 const path = require("path");
 const puppeteer = require("puppeteer");
+const crypto = require("crypto");
+
+const loginFailureRateLimits = new Map();
+const LOGIN_FAILURE_WINDOW_MS = LOCKOUT_MINUTES * 60 * 1000;
+
+function getLoginFailureIdentifierHash(identifier) {
+  return crypto
+    .createHash("sha256")
+    .update(identifier.trim().toLowerCase())
+    .digest("hex");
+}
+
+function getLoginFailureKey(identifier, clientIp) {
+  const identifierHash = getLoginFailureIdentifierHash(identifier);
+  const clientHash = crypto.createHash("sha256").update(clientIp).digest("hex");
+  return { key: `${clientHash}:${identifierHash}`, identifierHash };
+}
+
+function getLoginFailureCount(identifier, clientIp) {
+  const { key, identifierHash } = getLoginFailureKey(identifier, clientIp);
+  const now = Date.now();
+
+  for (const [failureKey, failure] of loginFailureRateLimits) {
+    if (failure.expiresAt <= now) loginFailureRateLimits.delete(failureKey);
+  }
+
+  const existing = loginFailureRateLimits.get(key);
+  if (!existing || existing.expiresAt <= now) {
+    loginFailureRateLimits.set(key, {
+      count: 1,
+      expiresAt: now + LOGIN_FAILURE_WINDOW_MS,
+      identifierHash,
+    });
+    return 1;
+  }
+
+  existing.count = Math.min(existing.count + 1, MAX_LOGIN_ATTEMPTS);
+  return existing.count;
+}
+
+function clearLoginFailureRateLimits(user) {
+  const hashes = new Set(
+    [user.userName, user.employeeID]
+      .filter((identifier) => typeof identifier === "string")
+      .map(getLoginFailureIdentifierHash)
+  );
+  for (const [key, failure] of loginFailureRateLimits) {
+    if (hashes.has(failure.identifierHash)) loginFailureRateLimits.delete(key);
+  }
+}
+
+function logLoginDebug(details) {
+  if (
+    process.env.NODE_ENV === "development" ||
+    process.env.AUTH_DEBUG === "true"
+  ) {
+    console.log("[LOGIN AUTH]", details);
+  }
+}
 
 //register user
 exports.signup = async (req, res) => {
@@ -79,9 +139,40 @@ if (passwordErrors.length > 0) {
     //   }
     // }
 
-    // Check if user already exists
+    const normalizedEmployeeID = String(employeeID).trim();
+    const normalizedUserName = String(userName).trim();
+
+    if (!normalizedEmployeeID || !normalizedUserName) {
+      await transaction.rollback();
+      return res.status(400).json({
+        error: true,
+        message: "Please provide proper user details!",
+      });
+    }
+
+    const identityMatches = await User.findAll({
+      where: {
+        [Op.or]: [
+          { userName: normalizedUserName },
+          { employeeID: normalizedUserName },
+          { userName: normalizedEmployeeID },
+          { employeeID: normalizedEmployeeID },
+        ],
+      },
+      attributes: ["user_id"],
+      transaction,
+    });
+    if (identityMatches.length > 0) {
+      await transaction.rollback();
+      return res.status(400).json({
+        error: true,
+        message: "User Name or Employee ID already used by another user!",
+      });
+    }
+
     const existingEmpID = await User.findOne({
-      where: { employeeID: employeeID, isActive: true },
+      where: { employeeID: normalizedEmployeeID },
+      transaction,
     });
     if (existingEmpID) {
       return res.status(400).json({
@@ -91,7 +182,8 @@ if (passwordErrors.length > 0) {
     }
     // Check if user already exists
     const existingUserName = await User.findOne({
-      where: { userName: userName, isActive: true },
+      where: { userName: normalizedUserName },
+      transaction,
     });
 
     if (existingUserName) {
@@ -110,8 +202,8 @@ if (passwordErrors.length > 0) {
       {
         name: name,
         email: email,
-        employeeID: employeeID,
-        userName: userName,
+        employeeID: normalizedEmployeeID,
+        userName: normalizedUserName,
         password: hashpass,
         age: age,
         gender: gender,
@@ -203,10 +295,19 @@ exports.editUser = async (req, res) => {
     //   }
     // }
 
+    const normalizedEmployeeID = String(employeeID).trim();
+    const normalizedUserName = String(userName).trim();
+    if (!normalizedEmployeeID || !normalizedUserName) {
+      await transaction.rollback();
+      return res.status(400).json({
+        error: true,
+        message: "Please provide proper user details!",
+      });
+    }
+
     const existingEmpID = await User.findOne({
       where: {
-        employeeID: employeeID,
-        isActive: true,
+        employeeID: normalizedEmployeeID,
         user_id: { [Op.ne]: req.params.id },
       },
       transaction,
@@ -221,8 +322,7 @@ exports.editUser = async (req, res) => {
 
     const existingUserName = await User.findOne({
       where: {
-        userName: userName,
-        isActive: true,
+        userName: normalizedUserName,
         user_id: { [Op.ne]: req.params.id },
       },
       transaction,
@@ -235,12 +335,31 @@ exports.editUser = async (req, res) => {
       });
     }
 
+    const crossFieldMatches = await User.findAll({
+      where: {
+        [Op.or]: [
+          { userName: normalizedEmployeeID },
+          { employeeID: normalizedUserName },
+        ],
+        user_id: { [Op.ne]: req.params.id },
+      },
+      attributes: ["user_id"],
+      transaction,
+    });
+    if (crossFieldMatches.length > 0) {
+      await transaction.rollback();
+      return res.status(400).json({
+        error: true,
+        message: "User Name or Employee ID already used by another user!",
+      });
+    }
+
     // Update user details
     const userdetails = {
       name: name,
       email: email,
-      employeeID: employeeID,
-      userName: userName,
+      employeeID: normalizedEmployeeID,
+      userName: normalizedUserName,
       age: age,
       gender: gender,
       profile_pic: getFileUrl(req?.file),
@@ -355,6 +474,7 @@ exports.changeUserStatus = async (req, res) => {
     const { isActive } = req.body;
 
     if (isActive === undefined) {
+      await transaction.rollback();
       return res.status(400).json({
         error: true,
         message: "isActive status is required",
@@ -362,10 +482,12 @@ exports.changeUserStatus = async (req, res) => {
     }
 
     const user = await User.findOne({
-      where: { user_id: req.params.id }
-    }, { transaction });
+      where: { user_id: req.params.id },
+      transaction,
+    });
 
     if (!user) {
+      await transaction.rollback();
       return res.status(404).json({
         error: true,
         message: "User not found",
@@ -381,6 +503,7 @@ exports.changeUserStatus = async (req, res) => {
     if (isActiveStr === "1") {
       updatePayload.failed_login_attempts = 0;
       updatePayload.locked_until = null;
+      clearLoginFailureRateLimits(user);
     }
 
     await User.update(
@@ -594,22 +717,63 @@ exports.Userlogin = async (req, res) => {
   try {
     const { loginInput, password } = req.body;
 
-    if (!loginInput || !password) {
+    if (typeof loginInput !== "string" || !loginInput.trim()) {
       await transaction.rollback();
       return res.status(400).json({
         success: false,
         code: "INVALID_INPUT",
-        message: "Email or UserName and password are required",
+        message: "Please enter User Name or Employee ID.",
+      });
+    }
+
+    if (typeof password !== "string" || password.length === 0) {
+      await transaction.rollback();
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_INPUT",
+        message: "Please provide employee id or username and password.",
       });
     }
 
     const normalizedLoginInput = String(loginInput).trim();
+    const clientIp =
+      req.ip || req.socket?.remoteAddress || "unknown-client";
+    const loginFailureKey = getLoginFailureKey(
+      normalizedLoginInput,
+      clientIp
+    );
+    const loginFailureState = loginFailureRateLimits.get(loginFailureKey.key);
+    if (
+      loginFailureState &&
+      loginFailureState.expiresAt > Date.now() &&
+      loginFailureState.count >= MAX_LOGIN_ATTEMPTS
+    ) {
+      await transaction.rollback();
+      logLoginDebug({
+        lookupResult: "rate-limited",
+        identifierType: "unresolved",
+        passwordVerified: false,
+        previousFailedAttempts: loginFailureState.count,
+        updatedFailedAttempts: loginFailureState.count,
+        remainingAttempts: 0,
+        accountLocked: false,
+      });
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: loginFailureState.count,
+        max_login_attempts: MAX_LOGIN_ATTEMPTS,
+        remaining_login_attempts: 0,
+        remainingAttempts: 0,
+      });
+    }
 
-    const user = await User.findOne({
+    const matchedUsers = await User.findAll({
       where: {
         [Op.or]: [
-          { email: normalizedLoginInput.toLowerCase() },
           { userName: normalizedLoginInput },
+          { employeeID: normalizedLoginInput },
         ],
       },
       transaction,
@@ -617,30 +781,130 @@ exports.Userlogin = async (req, res) => {
       raw: true,
     });
 
-    if (!user) {
+    if (matchedUsers.length > 1) {
+      const attempts = getLoginFailureCount(
+        normalizedLoginInput,
+        clientIp
+      );
       await transaction.rollback();
+      logLoginDebug({
+        lookupResult: "ambiguous",
+        identifierType: "ambiguous",
+        passwordVerified: false,
+        previousFailedAttempts: attempts - 1,
+        updatedFailedAttempts: attempts,
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        accountLocked: attempts >= MAX_LOGIN_ATTEMPTS,
+      });
       return res.status(401).json({
         success: false,
         code: "INVALID_CREDENTIALS",
-        message: "Invalid username or password",
-        failed_login_attempts: 0,
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: attempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
-        remaining_login_attempts: MAX_LOGIN_ATTEMPTS,
-        remainingAttempts: MAX_LOGIN_ATTEMPTS,
+        remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+      });
+    }
+
+    const user = matchedUsers[0] || null;
+
+    if (!user) {
+      const attempts = getLoginFailureCount(
+        normalizedLoginInput,
+        clientIp
+      );
+      await transaction.rollback();
+      logLoginDebug({
+        lookupResult: "not-found",
+        identifierType: "unknown",
+        passwordVerified: false,
+        previousFailedAttempts: attempts - 1,
+        updatedFailedAttempts: attempts,
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        accountLocked: attempts >= MAX_LOGIN_ATTEMPTS,
+      });
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: attempts,
+        max_login_attempts: MAX_LOGIN_ATTEMPTS,
+        remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
       });
     }
 
     if (!isUserActive(user)) {
+      const attempts = getLoginFailureCount(normalizedLoginInput, clientIp);
       await transaction.rollback();
-      return res.status(403).json({
-        success: false,
-        code: "ACCOUNT_DISABLED",
-        message: "Maximum 5 failed attempts reached. Please contact the administrator.",
-        failed_login_attempts: Number(user.failed_login_attempts || 0),
-        max_login_attempts: MAX_LOGIN_ATTEMPTS,
-        remaining_login_attempts: 0,
-        remainingAttempts: 0,
+      logLoginDebug({
+        lookupResult: "found-inactive",
+        identifierType:
+          user.userName === normalizedLoginInput ? "userName" : "employeeID",
+        passwordVerified: false,
+        previousFailedAttempts: Number(user.failed_login_attempts || 0),
+        updatedFailedAttempts: Number(user.failed_login_attempts || 0),
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        accountLocked: false,
       });
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: attempts,
+        max_login_attempts: MAX_LOGIN_ATTEMPTS,
+        remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+      });
+    }
+
+    const previousAttempts = Number(user.failed_login_attempts || 0);
+    const lockedUntil = user.locked_until ? new Date(user.locked_until) : null;
+    if (
+      (lockedUntil && lockedUntil > new Date()) ||
+      (!lockedUntil && previousAttempts >= MAX_LOGIN_ATTEMPTS)
+    ) {
+      const attempts = getLoginFailureCount(normalizedLoginInput, clientIp);
+      if (!lockedUntil) {
+        await User.update(
+          {
+            locked_until: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
+          },
+          { where: { user_id: user.user_id }, transaction }
+        );
+        await transaction.commit();
+      } else {
+        await transaction.rollback();
+      }
+      logLoginDebug({
+        lookupResult: "found-locked",
+        identifierType:
+          user.userName === normalizedLoginInput ? "userName" : "employeeID",
+        passwordVerified: false,
+        previousFailedAttempts: previousAttempts,
+        updatedFailedAttempts: previousAttempts,
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        accountLocked: true,
+      });
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: attempts,
+        max_login_attempts: MAX_LOGIN_ATTEMPTS,
+        remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+        remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
+      });
+    }
+
+    if (lockedUntil && lockedUntil <= new Date()) {
+      await User.update(
+        { failed_login_attempts: 0, locked_until: null },
+        { where: { user_id: user.user_id }, transaction }
+      );
+      user.failed_login_attempts = 0;
+      user.locked_until = null;
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -661,13 +925,21 @@ exports.Userlogin = async (req, res) => {
 
       const attempts = Number(updatedUser.failed_login_attempts || 0);
       const remainingAttempts = Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0);
-      const disableAccount = attempts >= MAX_LOGIN_ATTEMPTS;
+      const publicAttempts = getLoginFailureCount(
+        normalizedLoginInput,
+        clientIp
+      );
+      const publicRemainingAttempts = Math.max(
+        MAX_LOGIN_ATTEMPTS - publicAttempts,
+        0
+      );
+      const accountLocked = attempts >= MAX_LOGIN_ATTEMPTS;
 
-      if (disableAccount) {
+      if (accountLocked) {
         await User.update(
           {
-            isActive: "0",
             failed_login_attempts: attempts,
+            locked_until: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
           },
           {
             where: { user_id: user.user_id },
@@ -677,27 +949,25 @@ exports.Userlogin = async (req, res) => {
       }
 
       await transaction.commit();
-
-      if (disableAccount) {
-        return res.status(403).json({
-          success: false,
-          code: "ACCOUNT_DISABLED",
-          message: "Maximum 5 failed attempts reached. Please contact the administrator.",
-          failed_login_attempts: attempts,
-          max_login_attempts: MAX_LOGIN_ATTEMPTS,
-          remaining_login_attempts: 0,
-          remainingAttempts: 0,
-        });
-      }
+      logLoginDebug({
+        lookupResult: "found",
+        identifierType:
+          user.userName === normalizedLoginInput ? "userName" : "employeeID",
+        passwordVerified: false,
+        previousFailedAttempts: previousAttempts,
+        updatedFailedAttempts: attempts,
+        remainingAttempts,
+        accountLocked,
+      });
 
       return res.status(401).json({
         success: false,
         code: "INVALID_CREDENTIALS",
-        message: "Invalid username or password",
-        failed_login_attempts: attempts,
+        message: "Invalid User Name / Employee ID or password.",
+        failed_login_attempts: publicAttempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
-        remaining_login_attempts: remainingAttempts,
-        remainingAttempts: remainingAttempts,
+        remaining_login_attempts: publicRemainingAttempts,
+        remainingAttempts: publicRemainingAttempts,
       });
     }
 
@@ -724,6 +994,21 @@ exports.Userlogin = async (req, res) => {
           transaction,
         }
       );
+      clearLoginFailureRateLimits(user);
+      logLoginDebug({
+        lookupResult: "found",
+        identifierType:
+          String(user.userName || "").toLowerCase() ===
+          normalizedLoginInput.toLowerCase()
+            ? "userName"
+            : "employeeID",
+        passwordVerified: true,
+        previousFailedAttempts: Number(user.failed_login_attempts || 0),
+        updatedFailedAttempts: 0,
+        remainingAttempts: MAX_LOGIN_ATTEMPTS,
+        accountLocked: false,
+        counterReset: true,
+      });
 
       const session = await UserSession.create({
         user_id: user.user_id,
@@ -765,6 +1050,21 @@ exports.Userlogin = async (req, res) => {
         transaction,
       }
     );
+    clearLoginFailureRateLimits(user);
+    logLoginDebug({
+      lookupResult: "found",
+      identifierType:
+        String(user.userName || "").toLowerCase() ===
+        normalizedLoginInput.toLowerCase()
+          ? "userName"
+          : "employeeID",
+      passwordVerified: true,
+      previousFailedAttempts: Number(user.failed_login_attempts || 0),
+      updatedFailedAttempts: 0,
+      remainingAttempts: MAX_LOGIN_ATTEMPTS,
+      accountLocked: false,
+      counterReset: true,
+    });
 
     const session = await UserSession.create({
       user_id: user.user_id,
@@ -930,39 +1230,62 @@ exports.getLoginActivity = async (req, res) => {
 };
 
 exports.Adminlogin = async (req, res) => {
-  const { email, password } = req.body;
-  if (email.toLowerCase() !== "admin@vidyagxp.com") {
-    res.status(401).json({
-      error: false,
-      message: "Couldn't find User!",
+  const identifierValue =
+    req.body.loginInput ?? req.body.userName ?? req.body.employeeID;
+  const identifier =
+    typeof identifierValue === "string" ? identifierValue.trim() : "";
+  const { password } = req.body;
+
+  if (!identifier) {
+    return res.status(400).json({
+      error: true,
+      message: "Please enter User Name or Employee ID.",
     });
-  } else {
-    if (password !== "Amit@121") {
-      res.status(400).json({
-        error: false,
-        message: "Incorrect Password!",
-      });
-    } else {
-      const token = jwt.sign(
-        { user: "Admin" },
-        config.development.JWT_ADMIN_SECRET,
-        {
-          expiresIn: "24h",
-        },
-      );
-      if (token) {
-        res.status(200).json({
-          error: false,
-          token: token,
-        });
-      } else {
-        res.status(400).json({
-          error: true,
-          message: "Some unknown error",
-        });
-      }
-    }
   }
+  if (typeof password !== "string" || password.length === 0) {
+    return res.status(400).json({
+      error: true,
+      message: "Please provide employee id or username and password.",
+    });
+  }
+
+  const matches = await User.findAll({
+    where: {
+      [Op.or]: [
+        { userName: identifier },
+        { employeeID: identifier },
+      ],
+    },
+  });
+  if (matches.length !== 1) {
+    return res.status(401).json({
+      error: true,
+      message: "Invalid User Name / Employee ID or password.",
+    });
+  }
+
+  const admin = matches[0];
+  if (!isUserActive(admin) || admin.userName !== "admin") {
+    return res.status(401).json({
+      error: true,
+      message: "Invalid User Name / Employee ID or password.",
+    });
+  }
+
+  const passwordValid = await bcrypt.compare(password, admin.password);
+  if (!passwordValid) {
+    return res.status(401).json({
+      error: true,
+      message: "Invalid User Name / Employee ID or password.",
+    });
+  }
+
+  const token = jwt.sign(
+    { userId: admin.user_id, user: "Admin" },
+    config.development.JWT_ADMIN_SECRET,
+    { expiresIn: "24h" },
+  );
+  return res.status(200).json({ error: false, token });
 };
 
 exports.resetPassword = async (req, res) => {

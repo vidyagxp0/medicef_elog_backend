@@ -101,7 +101,7 @@ exports.InsertDPMonitoring = async (req, res) => {
   if (!esignInput || !password) {
     return res
       .status(400)
-      .json({ error: true, message: "Please provide email or username and password." });
+      .json({ error: true, message: "Please provide employee id or username and password." });
   }
 
   // Start a transaction
@@ -180,10 +180,10 @@ if (isRevision) {
         .status(401)
         .json({ error: true, message: "Invalid e-signature." });
     }
-    if (
-      user.email.toLowerCase() !== esignInput.toLowerCase() &&
-      user.userName !== esignInput
-    ) {
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)
@@ -392,7 +392,7 @@ exports.EditDPMonitoring = async (req, res) => {
   if (!esignInput || !password) {
     return res
       .status(400)
-      .json({ error: true, message: "Please provide email or username and password." });
+      .json({ error: true, message: "Please provide employee id or username and password." });
   }
 
   const transaction = await sequelize.transaction();
@@ -429,10 +429,10 @@ exports.EditDPMonitoring = async (req, res) => {
         .status(401)
         .json({ error: true, message: "Invalid e-signature." });
     }
-    if (
-      user.email.toLowerCase() !== esignInput.toLowerCase() &&
-      user.userName !== esignInput
-    ) {
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)

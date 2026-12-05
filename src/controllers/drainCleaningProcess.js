@@ -101,7 +101,7 @@ exports.InsertDrainCleaning = async (req, res) => {
   if (!esignInput || !password) {
     return res.status(400).json({
       error: true,
-      message: "Please provide email or username and password.",
+      message: "Please provide employee id or username and password.",
     });
   }
 
@@ -179,10 +179,10 @@ if (isRevision) {
         .status(401)
         .json({ error: true, message: "Invalid e-signature." });
     }
-    if (
-      user.email.toLowerCase() !== esignInput.toLowerCase() &&
-      user.userName !== esignInput
-    ) {
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)
@@ -469,7 +469,7 @@ exports.EditDrainCleaning = async (req, res) => {
   if (!esignInput || !password) {
     return res
       .status(400)
-      .json({ error: true, message: "Please provide email and password." });
+      .json({ error: true, message: "Please provide employee id or username and password." });
   }
 
   const transaction = await sequelize.transaction();
@@ -512,10 +512,10 @@ const normalizeTime = (value) => {
         .status(401)
         .json({ error: true, message: "Invalid e-signature." });
     }
-    if (
-      user.email.toLowerCase() !== esignInput.toLowerCase() &&
-      user.userName !== esignInput
-    ) {
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)
@@ -1235,17 +1235,17 @@ const buildDrainGridForReport = (
   }));
 
   const rows = [
-    { id: 1, label: "Time →" },
-    { id: 2, label: "Cleaning agent →" },
-    { id: 3, label: "Disinfectant used →" },
-    { id: 4, label: "Sanitizer used →" },
-    { id: 5, label: "Drain ID ↓" },
+    { id: 1, label: "Time → " },
+    { id: 2, label: "Cleaning agent → " },
+    { id: 3, label: "Disinfectant used → " },
+    { id: 4, label: "Sanitizer used → " },
+    { id: 5, label: "Drain ID Ã¢â€ â€œ" },
     ...dynamicDrainRows,
     { id: 16, label: "Checked By(Sign/Date)" },
     { id: 17, label: "Verified By(Sign/Date)" },
   ];
 
-  // 1️⃣ empty grid
+  // 1Ã¯Â¸ÂÃ¢Æ’Â£ empty grid
   const grid = {};
   rows.forEach((row) => {
     grid[row.id] = {};
@@ -1254,7 +1254,7 @@ const buildDrainGridForReport = (
     });
   });
 
-  // 2️⃣ fill grid from DB
+  // 2Ã¯Â¸ÂÃ¢Æ’Â£ fill grid from DB
   filteredRecords.forEach((rec) => {
     if (!grid[rec.row_id]) return;
 

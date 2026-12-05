@@ -109,7 +109,7 @@ exports.InsertDailyCalibration = async (req, res) => {
   if (!esignInput || !password) {
     return res.status(400).json({
       error: true,
-      message: "Please provide email or username and password.",
+      message: "Please provide employee id or username and password.",
     });
   }
 
@@ -167,39 +167,49 @@ exports.InsertDailyCalibration = async (req, res) => {
       return res.status(400).json({ error: true, message: "Selected Initiator not found or inactive." });
     }
   }
-      const user = await User.findOne({
-        where: { user_id: req.user.userId, isActive: true },
-        transaction,
-      });
+    const user = await User.findOne({
+      where: { user_id: req.user.userId, isActive: true },
+      transaction,
+    });
 
-      if (!user) {
-        await transaction.rollback();
-        return res
-          .status(401)
-          .json({ error: true, message: "Invalid e-signature." });
+    if (!user) {
+      await transaction.rollback();
+      return res
+        .status(401)
+        .json({ error: true, message: "Invalid e-signature." });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      await transaction.rollback();
+      return res
+        .status(401)
+        .json({ error: true, message: "Invalid e-signature." });
+    }
+
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
+      await transaction.rollback();
+      return res
+        .status(401)
+        .json({ error: true, message: "Invalid e-signature credentials." });
+    }
+
+    let initiatorAttachment = null;
+    let additionalAttachment = null;
+    const supportingDocs = {};
+
+    // Process files
+    req.files?.forEach((file) => {
+      if (file.fieldname === "initiatorAttachment") {
+        initiatorAttachment = file;
+      } else if (file.fieldname === "additionalAttachment") {
+        additionalAttachment = file;
       }
-
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-
-      if (!isPasswordValid) {
-        await transaction.rollback();
-        return res
-          .status(401)
-          .json({ error: true, message: "Invalid e-signature." });
-      }
-
-      let initiatorAttachment = null;
-      let additionalAttachment = null;
-      const supportingDocs = {};
-
-      // Process files
-      req.files?.forEach((file) => {
-        if (file.fieldname === "initiatorAttachment") {
-          initiatorAttachment = file;
-        } else if (file.fieldname === "additionalAttachment") {
-          additionalAttachment = file;
-        }
-      });
+    });
 
     // Create new Disinfectant Stock Form
     const newForm = await DailyCalibrationForm.create(
@@ -469,7 +479,7 @@ exports.EditDailyCalibration = async (req, res) => {
   if (!esignInput || !password) {
     return res
       .status(400)
-      .json({ error: true, message: "Please provide email and password." });
+      .json({ error: true, message: "Please provide employee id or username and password." });
   }
 
   const transaction = await sequelize.transaction();
@@ -490,6 +500,16 @@ exports.EditDailyCalibration = async (req, res) => {
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
+      await transaction.rollback();
+      return res
+        .status(401)
+        .json({ error: true, message: "Invalid e-signature." });
+    }
+
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)

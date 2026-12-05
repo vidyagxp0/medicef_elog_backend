@@ -113,7 +113,7 @@ const parseIfString = (value, fallback = null) => {
 //   if (!esignInput || !password) {
 //     return res.status(400).json({
 //       error: true,
-//       message: "Please provide email or username and password.",
+//       message: "Please provide employee id or username and password.",
 //     });
 //   }
 
@@ -141,10 +141,10 @@ const parseIfString = (value, fallback = null) => {
 //         .status(401)
 //         .json({ error: true, message: "Invalid e-signature." });
 //     }
-//     if (
-//       user.email.toLowerCase() !== esignInput.toLowerCase() &&
-//       user.userName !== esignInput
-//     ) {
+//     const identifier = String(esignInput).trim();
+//     const isUsernameValid = String(user.userName ?? "") === identifier;
+//     const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+//     if (!isUsernameValid && !isEmployeeIDValid) {
 //       await transaction.rollback();
 //       return res
 //         .status(401)
@@ -456,7 +456,7 @@ exports.InsertDailyVerification = async (req, res) => {
     if (!esignInput || !password) {
       return res.status(400).json({
         error: true,
-        message: "Please provide email or username and password.",
+        message: "Please provide employee id or username and password.",
       });
     }
 
@@ -516,13 +516,11 @@ exports.InsertDailyVerification = async (req, res) => {
       throw error;
     }
 
-    const enteredEsign = String(esignInput).trim().toLowerCase();
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName || "").trim() === identifier;
+    const isEmployeeIDValid = String(user.employeeID || "").trim() === identifier;
 
-    const userEmail = String(user.email || "").trim().toLowerCase();
-
-    const userName = String(user.userName || "").trim().toLowerCase();
-
-    if (enteredEsign !== userEmail && enteredEsign !== userName) {
+    if (!isUsernameValid && !isEmployeeIDValid) {
       const error = new Error("Invalid e-signature credentials.");
       error.statusCode = 401;
       throw error;
@@ -1180,7 +1178,7 @@ exports.EditDailyVerification = async (req, res) => {
   if (!esignInput || !password) {
     return res
       .status(400)
-      .json({ error: true, message: "Please provide email and password." });
+      .json({ error: true, message: "Please provide employee id or username and password." });
   }
 
   const transaction = await sequelize.transaction();
@@ -1206,10 +1204,10 @@ exports.EditDailyVerification = async (req, res) => {
         .status(401)
         .json({ error: true, message: "Invalid e-signature." });
     }
-    if (
-      user.email.toLowerCase() !== esignInput.toLowerCase() &&
-      user.userName !== esignInput
-    ) {
+    const identifier = String(esignInput).trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
       await transaction.rollback();
       return res
         .status(401)

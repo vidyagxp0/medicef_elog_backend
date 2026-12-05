@@ -7,6 +7,7 @@ const formModelRegistry = require("../utils/formModelRegistry");
 const WorkflowTransition = require("../models/workflowTransition");
 const User = require("../models/users");
 const { Op } = require("sequelize");
+const { verifyEsignature } = require("../utils/verifyEsignature");
 
 exports.GetAllStages = async (req, res) => {
     try {
@@ -162,7 +163,7 @@ exports.GetTransitions = async (req, res) => {
   try {
     if (!esignInput || !password) {
       return res.status(400).json({
-        message: "email or username, password are required",
+        message: "Please provide employee id or username and password.",
       });
     }
     if (!form_id || !process_id ) {
@@ -176,39 +177,22 @@ exports.GetTransitions = async (req, res) => {
       });
     }
 
-    const dbUser = await User.findOne({
-      where: {
-        isActive: true, 
-        [Op.or]: [
-          { email: esignInput.toLowerCase()},
-          { username: esignInput } 
-        ],
-      },
-      raw: true,
+    const esignResult = await verifyEsignature({
+      req,
+      esignInput,
+      password,
+      transaction,
+      processName: `Process ${process_id}`,
+      actionName: action,
     });
-
-    if (!dbUser) {
-      return res.status(401).json({
+    if (!esignResult.success) {
+      await transaction.rollback();
+      return res.status(esignResult.status).json({
         error: true,
-        message: "User not found ",
+        message: esignResult.message,
       });
     }
-
-    const isMatch = await bcrypt.compare(password, dbUser.password);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        error: true,
-        message: "Invalid password",
-      });
-    }
-
-    if(dbUser.user_id !== user.userId){
-      return res.status(400).json({
-        error:true,
-        message:"Invalid Signature",
-      })
-    }
+    const dbUser = esignResult.user;
 
     // Resolve form model dynamically
       const registry = formModelRegistry[process_id];

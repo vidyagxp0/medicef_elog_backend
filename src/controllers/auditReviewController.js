@@ -5,6 +5,7 @@ const ElogAuditReview = require("../models/elogAuditReview");
 const User = require("../models/users");
 const WorkflowState = require("../models/workflowState");
 const { sequelize } = require("../config/db");
+const { verifyEsignature } = require("../utils/verifyEsignature");
 
 const getTodayIST = () => {
   return new Intl.DateTimeFormat("en-CA", {
@@ -64,44 +65,22 @@ exports.createAuditReview = async (req, res) => {
     const FormModel = registry.form;
     const AuditModel = registry.audit;
 
-    const user = await User.findByPk(userId, { transaction });
-
-    if (!user || user.isActive === false) {
-      await transaction.rollback();
-      return res.status(403).json({
-        error: true,
-        message: "User is inactive or not found",
-      });
-    }
-
-    // Validate e-signature against the logged-in user.
-    const enteredEmail = String(esignInput).trim().toLowerCase();
-    const registeredEmail = String(user.email || "").trim().toLowerCase();
-    const registeredUsername = String(user.userName || "").trim().toLowerCase();
-
-    if (
-      enteredEmail !== registeredEmail &&
-      enteredEmail !== registeredUsername
-    ) {
-      await transaction.rollback();
-      return res.status(400).json({
-        error: true,
-        message: "Invalid e-signature",
-      });
-    }
-
-    const passwordValid = await bcrypt.compare(
+    const esignResult = await verifyEsignature({
+      req,
+      esignInput,
       password,
-      user.password
-    );
-
-    if (!passwordValid) {
+      transaction,
+      processName: `Process ${process_id}`,
+      actionName: "Create audit review",
+    });
+    if (!esignResult.success) {
       await transaction.rollback();
-      return res.status(400).json({
+      return res.status(esignResult.status).json({
         error: true,
-        message: "Invalid password",
+        message: esignResult.message,
       });
     }
+    const user = esignResult.user;
 
     const form = await FormModel.findByPk(form_id, {
       transaction,

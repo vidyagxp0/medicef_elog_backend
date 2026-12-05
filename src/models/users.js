@@ -15,10 +15,18 @@ const User = sequelize.define("User", {
   employeeID: {
     type: DataTypes.STRING,
     allowNull: false,
+    validate: {
+      notNull: { msg: "Employee ID is required." },
+      notEmpty: { msg: "Employee ID is required." },
+    },
   },
   userName: {
     type: DataTypes.STRING,
     allowNull: false,
+    validate: {
+      notNull: { msg: "User Name is required." },
+      notEmpty: { msg: "User Name is required." },
+    },
   },
   email: {
     type: DataTypes.STRING,
@@ -83,6 +91,11 @@ locked_until: {
   type: DataTypes.DATE,
   allowNull: true,
 },
+}, {
+  indexes: [
+    { name: "users_unique_user_name", unique: true, fields: ["userName"] },
+    { name: "users_unique_employee_id", unique: true, fields: ["employeeID"] },
+  ],
 });
 
 

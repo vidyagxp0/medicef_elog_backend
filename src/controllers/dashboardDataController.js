@@ -1467,7 +1467,7 @@ exports.getProcessAnalytics = async (req, res) => {
         const cleaningAgentCounts = { T: 0, NA: 0 };
         const disinfectantCounts = { D: 0, S: 0, NA: 0 };
         const sanitizerCounts = { SHC: 0, NA: 0 };
-        const drainCleanedCounts = { "√": 0, NA: 0 };
+        const drainCleanedCounts = { "Ã¢Ë†Å¡": 0, NA: 0 };
 
         allRecords.forEach(r => {
           if (r.status) {
