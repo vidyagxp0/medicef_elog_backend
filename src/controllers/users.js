@@ -31,6 +31,21 @@ const crypto = require("crypto");
 const loginFailureRateLimits = new Map();
 const LOGIN_FAILURE_WINDOW_MS = LOCKOUT_MINUTES * 60 * 1000;
 
+function getInvalidCredentialsResponse(attempts) {
+  if (Number(attempts) >= MAX_LOGIN_ATTEMPTS) {
+    return {
+      code: "ACCOUNT_LOCKED",
+      message:
+        "Your account has been locked due to 5 failed attempts. Please contact the administrator.",
+    };
+  }
+
+  return {
+    code: "INVALID_CREDENTIALS",
+    message: "Invalid User Name / Employee ID or password.",
+  };
+}
+
 function getLoginFailureIdentifierHash(identifier) {
   return crypto
     .createHash("sha256")
@@ -758,10 +773,13 @@ exports.Userlogin = async (req, res) => {
         remainingAttempts: 0,
         accountLocked: false,
       });
+      const lockedResponse = getInvalidCredentialsResponse(
+        loginFailureState.count
+      );
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code: lockedResponse.code,
+        message: lockedResponse.message,
         failed_login_attempts: loginFailureState.count,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: 0,
@@ -796,10 +814,11 @@ exports.Userlogin = async (req, res) => {
         remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
         accountLocked: attempts >= MAX_LOGIN_ATTEMPTS,
       });
+      const lockedResponse = getInvalidCredentialsResponse(attempts);
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code: lockedResponse.code,
+        message: lockedResponse.message,
         failed_login_attempts: attempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
@@ -824,10 +843,11 @@ exports.Userlogin = async (req, res) => {
         remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
         accountLocked: attempts >= MAX_LOGIN_ATTEMPTS,
       });
+      const lockedResponse = getInvalidCredentialsResponse(attempts);
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code: lockedResponse.code,
+        message: lockedResponse.message,
         failed_login_attempts: attempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
@@ -850,8 +870,8 @@ exports.Userlogin = async (req, res) => {
       });
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code: "ACCOUNT_DISABLED",
+        message: "Account is inactive. Please contact the administrator.",
         failed_login_attempts: attempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
@@ -870,6 +890,7 @@ exports.Userlogin = async (req, res) => {
         await User.update(
           {
             locked_until: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
+            ...(previousAttempts >= MAX_LOGIN_ATTEMPTS ? { isActive: "0" } : {}),
           },
           { where: { user_id: user.user_id }, transaction }
         );
@@ -887,10 +908,17 @@ exports.Userlogin = async (req, res) => {
         remainingAttempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
         accountLocked: true,
       });
+      const lockedResponse = getInvalidCredentialsResponse(attempts);
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code:
+          previousAttempts >= MAX_LOGIN_ATTEMPTS
+            ? "ACCOUNT_LOCKED"
+            : lockedResponse.code,
+        message:
+          previousAttempts >= MAX_LOGIN_ATTEMPTS
+            ? "Your account has been locked due to 5 failed attempts. Please contact the administrator."
+            : lockedResponse.message,
         failed_login_attempts: attempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: Math.max(MAX_LOGIN_ATTEMPTS - attempts, 0),
@@ -940,6 +968,7 @@ exports.Userlogin = async (req, res) => {
           {
             failed_login_attempts: attempts,
             locked_until: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
+            isActive: "0",
           },
           {
             where: { user_id: user.user_id },
@@ -960,10 +989,13 @@ exports.Userlogin = async (req, res) => {
         accountLocked,
       });
 
+      const lockedResponse = getInvalidCredentialsResponse(
+        accountLocked ? MAX_LOGIN_ATTEMPTS : publicAttempts
+      );
       return res.status(401).json({
         success: false,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid User Name / Employee ID or password.",
+        code: lockedResponse.code,
+        message: lockedResponse.message,
         failed_login_attempts: publicAttempts,
         max_login_attempts: MAX_LOGIN_ATTEMPTS,
         remaining_login_attempts: publicRemainingAttempts,
