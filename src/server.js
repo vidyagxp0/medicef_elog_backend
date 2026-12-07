@@ -41,6 +41,7 @@ const cleaningAndDisinfectantRoutes = require("./routes/cleaningAndDisinfectant"
 const dailyVerificationRoutes = require("./routes/dailyVerification");
 const dailyCalibrationRoutes = require("./routes/dailyCalibration");
 const balanceUsesRoutes = require("./routes/balanceUses");
+const revisionHistoryRoutes = require("./routes/revisionHistory");
 // const monthlyCalibrationRoutes = require("./routes/monthlyCalibration");
 
 const EffectiveChangeAudit = require("./models/effectiveChangeAudit");
@@ -123,6 +124,7 @@ app.use("/cleaning-disinfectant", cleaningAndDisinfectantRoutes);
 app.use("/daily-calibration", dailyCalibrationRoutes);
  app.use("/balance-uses", balanceUsesRoutes);
 app.use("/daily-verification", dailyVerificationRoutes);
+ app.use("/revision-history", revisionHistoryRoutes);
 // app.use("/monthly-calibration", monthlyCalibrationRoutes);
 app.use("/workflow", workFLow);
 
