@@ -58,6 +58,12 @@ const DailyCalibrationRecord = sequelize.define(
     remarks: {
       type: DataTypes.STRING,
     },
+    certificateNo: { 
+      type: DataTypes.STRING, allowNull: true 
+    },
+    wtBoxId: { 
+      type: DataTypes.STRING, allowNull: true 
+    },
   }
 );
 

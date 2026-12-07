@@ -158,20 +158,20 @@
             <%= reportData?.make || "Not Applicable" %>
           </td>
         </tr>
-          <tr>
-                        <td class="label">Model No.</td>
-                        <td class="value">
-                            <%= reportData?.modelNo || "Not Applicable" %>
-                        </td>
-                    </tr>
-                   
-                    
-                      <tr>
-                        <td class="label">Capacity</td>
-                        <td class="value">
-                            <%= reportData?.capacity || "Not Applicable" %>
-                        </td>
-                    </tr>
+        <tr>
+          <td class="label">Model No.</td>
+          <td class="value">
+              <%= reportData?.modelNo || "Not Applicable" %>
+          </td>
+      </tr>
+    
+      
+        <tr>
+          <td class="label">Capacity</td>
+          <td class="value">
+              <%= reportData?.capacity || "Not Applicable" %>
+          </td>
+      </tr>
         <tr>
           <td class="label">Least Count</td>
           <td class="value">
@@ -215,6 +215,8 @@
             <th rowspan="2">Observed Wt.</th>
             <th rowspan="2">Observed Deviation from Certified Wt.</th>
             <th rowspan="2">Performed By</th>
+            <th rowspan="2">Certificate No.</th>
+            <th rowspan="2">Wt. Box Id.</th>
             <th rowspan="2">Checked By</th>
             <th rowspan="2">Approved By</th>
             <th rowspan="2">Remark</th>      
@@ -261,7 +263,12 @@
               <td>
                 <%= record?.done_by || "Not Applicable" %>
               </td>
-             
+              <td>
+                <%= record?.certificateNo || "Not Applicable" %>
+              </td>
+              <td>
+                <%= record?.wtBoxId || "Not Applicable" %>
+              </td>
               <td>
                   <%= record?.reviewed_by || "Not Applicable" %>
                 </td>
