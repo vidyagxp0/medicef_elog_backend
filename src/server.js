@@ -399,7 +399,7 @@ const ensureCleaningAndDisinfectantColumns = async () => {
 const ensureAreaFoggingRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "areafoggingforms";
+    const tableName = "areaFoggingForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -485,7 +485,7 @@ const ensureAreaFoggingRevisionColumns = async () => {
 const ensureEquipmentUsageRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "equipmentusageforms";
+    const tableName = "EquipmentUsageForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -571,7 +571,7 @@ const ensureEquipmentUsageRevisionColumns = async () => {
 const ensureInstrumentUsageFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "instrumentusageforms";
+    const tableName = "instrumentUsageForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -657,7 +657,7 @@ const ensureInstrumentUsageFormRevisionColumns = async () => {
 const ensureDifferentialPressureRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "differentialpressureforms";
+    const tableName = "DifferentialPressureForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -743,7 +743,7 @@ const ensureDifferentialPressureRevisionColumns = async () => {
 const ensureTempratureProcessFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "tempratureprocessforms";
+    const tableName = "TempratureProcessForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -829,7 +829,7 @@ const ensureTempratureProcessFormsRevisionColumns = async () => {
 const ensureAreaCleaningFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "areacleaningforms";
+    const tableName = "AreaCleaningForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -915,7 +915,7 @@ const ensureAreaCleaningFormsRevisionColumns = async () => {
 const ensureDpMonitoringFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "dpmonitoringforms";
+    const tableName = "DPMonitoringForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1001,7 +1001,7 @@ const ensureDpMonitoringFormsRevisionColumns = async () => {
 const ensureAhuOperationFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "ahuoperationforms";
+    const tableName = "AhuOperationForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1087,7 +1087,7 @@ const ensureAhuOperationFormsRevisionColumns = async () => {
 const ensureFoggingSolutionsFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "foggingsolutionforms";
+    const tableName = "foggingSolutionForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1173,7 +1173,7 @@ const ensureFoggingSolutionsFormsRevisionColumns = async () => {
 const ensureFiterCleaningFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "filtercleaningforms";
+    const tableName = "filterCleaningForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1259,7 +1259,7 @@ const ensureFiterCleaningFormsRevisionColumns = async () => {
 const ensureMediaConsumptionFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "mediaconsumptionforms";
+    const tableName = "mediaConsumptionForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1345,7 +1345,7 @@ const ensureMediaConsumptionFormsRevisionColumns = async () => {
 const ensureDisinfectantStockFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "disinfectantstockforms";
+    const tableName = "DisinfectantStockForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1431,7 +1431,7 @@ const ensureDisinfectantStockFormsRevisionColumns = async () => {
 const ensureLabAssaySampleFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "labassaysampleforms";
+    const tableName = "LabAssaySampleForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1517,7 +1517,7 @@ const ensureLabAssaySampleFormsRevisionColumns = async () => {
 const ensureMicrobialLimitFormsFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "microbiallimitforms";
+    const tableName = "MicrobialLimitForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1601,7 +1601,7 @@ const ensureMicrobialLimitFormsFormsRevisionColumns = async () => {
 const ensureDispensingBoothFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "dispensingboothforms";
+    const tableName = "DispensingBoothForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1686,7 +1686,7 @@ const ensureDispensingBoothFormsRevisionColumns = async () => {
 const ensureAutoClaveSterelizationFormsRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "autoclavesterelizationforms";
+    const tableName = "AutoclaveSterelizationForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1770,7 +1770,7 @@ const ensureAutoClaveSterelizationFormsRevisionColumns= async () => {
 const ensureColdChamberFormsRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "coldchamberforms";
+    const tableName = "ColdChamberForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1854,7 +1854,7 @@ const ensureColdChamberFormsRevisionColumns= async () => {
 const ensureReturnedFinishedFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "returnedfinishedforms";
+    const tableName = "ReturnedFinishedForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -1938,7 +1938,7 @@ const ensureReturnedFinishedFormRevisionColumns= async () => {
 const ensureDispensingFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "dispensingforms"
+    const tableName = "DispensingForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2022,7 +2022,7 @@ const ensureDispensingFormRevisionColumns= async () => {
 const ensureDrainCleaningFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "draincleaningforms"
+    const tableName = "DrainCleaningForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2106,7 +2106,7 @@ const ensureDrainCleaningFormRevisionColumns= async () => {
 const ensureBreakDownMaintenanceRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "breakdownmaintenanceforms"
+    const tableName = "BreakdownMaintenanceForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2190,7 +2190,7 @@ const ensureBreakDownMaintenanceRevisionColumns= async () => {
 const ensureBalanceUsesFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "balanceusesforms"
+    const tableName = "BalanceUsesForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2274,7 +2274,7 @@ const ensureBalanceUsesFormRevisionColumns= async () => {
 const ensureCleaningAndDisinfectantFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "cleaninganddisinfectantforms"
+    const tableName = "CleaningAndDisinfectantForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2358,7 +2358,7 @@ const ensureCleaningAndDisinfectantFormRevisionColumns= async () => {
 const ensureDailyCalibrationFormRevisionColumns= async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "dailycalibrationforms"
+    const tableName = "DailyCalibrationForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -2438,76 +2438,6 @@ const ensureDailyCalibrationFormRevisionColumns= async () => {
     throw error;
   }
 };
-
-
-// const ensureUserPasswordPolicyColumns = async () => {
-//   try {
-//     const queryInterface = sequelize.getQueryInterface();
-
-//     const userDescription = await queryInterface.describeTable("Users");
-
-//     const columns = [
-//       {
-//         name: "password_changed_at",
-//         definition: {
-//           type: DataTypes.DATE,
-//           allowNull: true,
-//         },
-//       },
-//       {
-//         name: "password_expires_at",
-//         definition: {
-//           type: DataTypes.DATE,
-//           allowNull: true,
-//         },
-//       },
-//       {
-//         name: "must_change_password",
-//         definition: {
-//           type: DataTypes.BOOLEAN,
-//           defaultValue: false,
-//           allowNull: false,
-//         },
-//       },
-//       {
-//         name: "failed_login_attempts",
-//         definition: {
-//           type: DataTypes.INTEGER,
-//           defaultValue: 0,
-//           allowNull: false,
-//         },
-//       },
-//       {
-//         name: "locked_until",
-//         definition: {
-//           type: DataTypes.DATE,
-//           allowNull: true,
-//         },
-//       },
-//     ];
-
-//     for (const column of columns) {
-//       if (!userDescription[column.name]) {
-//         await queryInterface.addColumn(
-//           "Users",
-//           column.name,
-//           column.definition
-//         );
-
-//         console.log(
-//           `Added ${column.name} column to Users`
-//         );
-//       }
-//     }
-//   } catch (error) {
-//     console.error(
-//       "User password policy migration error:",
-//       error.message
-//     );
-//   }
-// };
-
-// ------------------ SERVER START ------------------
 
 const ensureUserPasswordPolicyColumns = async () => {
   try {
