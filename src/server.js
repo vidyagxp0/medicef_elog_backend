@@ -2702,6 +2702,43 @@ const ensureDailyCalibrationDateTimeColumn = async () => {
     );
   }
 };
+const ensureDailyCalibrationRecordColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+
+    const tableName = "DailyCalibrationRecords";
+
+    const tableDescription =
+      await queryInterface.describeTable(tableName);
+
+    const columns = ["certificateNo", "wtBoxId"];
+
+    for (const column of columns) {
+      if (!tableDescription[column]) {
+        await queryInterface.addColumn(tableName, column, {
+          type: DataTypes.STRING,
+          allowNull: true,
+          defaultValue: null,
+        });
+
+        console.log(`Added ${column} column to ${tableName}`);
+      } else {
+        console.log(`${column} column already exists in ${tableName}`);
+      }
+    }
+
+    console.log(
+      "DailyCalibrationRecords columns checked successfully."
+    );
+  } catch (error) {
+    console.error(
+      "DailyCalibrationRecords migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
 
 const ensureEffectiveChangeAuditTable = async () => {
   try {
@@ -2828,6 +2865,7 @@ const startServer = async () => {
     await ensureDrainCleaningColumns();
     await ensureDisinfectantStockProductNameColumn();
     await ensureDailyCalibrationDateTimeColumn();
+    await ensureDailyCalibrationRecordColumns();
     await ensureCleaningAndDisinfectantColumns();
     await initWorkflowTransitions();
     await inituserRolesSync()

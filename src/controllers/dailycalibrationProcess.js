@@ -775,6 +775,8 @@ exports.EditDailyCalibration = async (req, res) => {
             reviewed_by: record?.reviewed_by,
             verified_by: record?.verified_by,
             remarks: record?.remarks,
+            certificateNo: record?.certificateNo,
+            wtBoxId: record?.wtBoxId,
           };
 
           // Compare old and new values
@@ -815,6 +817,8 @@ exports.EditDailyCalibration = async (req, res) => {
               reviewed_by: record?.reviewed_by,
               verified_by: record?.verified_by,
               remarks: record?.remarks,
+              certificateNo: record?.certificateNo,
+              wtBoxId: record?.wtBoxId,
             },
             {
               where: {
@@ -841,6 +845,8 @@ exports.EditDailyCalibration = async (req, res) => {
             reviewed_by: record?.reviewed_by,
             verified_by: record?.verified_by,
             remarks: record?.remarks,
+            certificateNo: record?.certificateNo,
+            wtBoxId: record?.wtBoxId,
           };
 
           const createdRecord = await DailyCalibrationRecord.create(

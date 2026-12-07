@@ -178,19 +178,19 @@
             <%= reportData?.leastCount || "Not Applicable" %>
           </td>
         </tr>
-        <tr>
+        <!-- <tr>
           <td class="label">Wt. Box Id.</td>
           <td class="value">
             <%= reportData?.wtBoxId || "Not Applicable" %>
           </td>
-        </tr>
+        </tr> -->
 
-        <tr>
+        <!-- <tr>
           <td class="label">Certificate No.</td>
           <td class="value">
             <%= reportData?.certificateNo || "Not Applicable" %>
           </td>
-        </tr>
+        </tr> -->
         <tr>
           <td class="label">Department</td>
           <td class="value">
@@ -214,9 +214,9 @@
             <th rowspan="2">Standard Wt.(Certified Value)g</th>
             <th rowspan="2">Observed Wt.</th>
             <th rowspan="2">Observed Deviation from Certified Wt.</th>
-            <th rowspan="2">Performed By</th>
             <th rowspan="2">Certificate No.</th>
             <th rowspan="2">Wt. Box Id.</th>
+            <th rowspan="2">Performed By</th>
             <th rowspan="2">Checked By</th>
             <th rowspan="2">Approved By</th>
             <th rowspan="2">Remark</th>      
@@ -259,15 +259,14 @@
               <td>
                 <%= record?.observedDeviation || "Not Applicable" %>
               </td>
-             
-              <td>
-                <%= record?.done_by || "Not Applicable" %>
-              </td>
-              <td>
+               <td>
                 <%= record?.certificateNo || "Not Applicable" %>
               </td>
               <td>
                 <%= record?.wtBoxId || "Not Applicable" %>
+              </td>
+              <td>
+                <%= record?.done_by || "Not Applicable" %>
               </td>
               <td>
                   <%= record?.reviewed_by || "Not Applicable" %>
