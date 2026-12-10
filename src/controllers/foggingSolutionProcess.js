@@ -743,6 +743,7 @@ exports.EditfoggingSolution = async (req, res) => {
               done_by: record?.done_by,
               reviewed_by: record?.reviewed_by,
               remarks: record?.remarks,
+              done_by_id: req.user.userId
             };
 
   // Create record
@@ -750,6 +751,11 @@ exports.EditfoggingSolution = async (req, res) => {
               newRecordData,
               { transaction }
             );
+
+          //   const createdRecord = await foggingSolutionRecord.create(
+          //   { ...newRecordData, done_by_id: req.user.userId },
+          //   { transaction }
+          // );
 
             // Create audit entries
             for (const [field, newValue] of Object.entries(newRecordData)) {

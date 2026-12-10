@@ -854,6 +854,7 @@ const normalizeTime = (value) => {
           const createData = {
             ...updateData,
             form_id: form_id,
+            done_by_id: req.user.userId 
           };
 
           const newRecord = await DrainCleaningRecord.create(

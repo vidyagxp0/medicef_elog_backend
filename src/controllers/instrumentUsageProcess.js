@@ -747,6 +747,7 @@ exports.EditInstrumentUsage = async (req, res) => {
             // done_by: record?.done_by,
             reviewed_by: record?.reviewed_by,
             remarks: record?.remarks,
+            done_by_id: req.user.userId
           };
 
   // Create and capture the new record
@@ -755,6 +756,8 @@ exports.EditInstrumentUsage = async (req, res) => {
             { transaction }
           );
 
+          
+          
   // Create audit entries
         for (const [field, newValue] of Object.entries(newRecordData)) {
       if (field === "form_id" || isEmptyAuditValue(newValue)) {

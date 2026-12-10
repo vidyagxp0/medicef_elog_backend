@@ -418,9 +418,10 @@ console.log(req.body.process_id,"qwertyui")
     instrumentID,
     month,
     year,
-    process_id
+    process_id,
+    
   } = req.body;
-
+// console.log(req.body)
   const { form_id } = req.params;
 
   if (!form_id) {
@@ -768,9 +769,12 @@ console.log(req.body.process_id,"qwertyui")
       checked_by: record?.checked_by,
       reviewed_by: record?.reviewed_by,
       remarks: record?.remarks,
+      done_by_id: req.user.userId
     },
     { transaction }
   );
+
+  
 
   // All fields to be recorded in EffectiveChangeAudit
   const auditFields = [

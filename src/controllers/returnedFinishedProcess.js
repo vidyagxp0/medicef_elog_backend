@@ -798,11 +798,15 @@ const isEmptyAuditValue = (value) => {
     remarks: record?.remarks,
   };
 
-  const createdRecord = await ReturnedFinishedRecord.create(
-    newRecordData,
-    { transaction },
-  );
+  // const createdRecord = await ReturnedFinishedRecord.create(
+  //   newRecordData,
+  //   { transaction },
+  // );
 
+    const createdRecord = await ReturnedFinishedRecord.create(
+      { ...newRecordData, done_by_id: req.user.userId },
+      { transaction }
+    );
       for (const [field, newValue] of Object.entries(newRecordData)) {
         if (field === "form_id" || isEmptyAuditValue(newValue)) {
           continue;

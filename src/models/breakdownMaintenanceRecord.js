@@ -25,6 +25,10 @@ const BreakdownMaintenanceRecord = sequelize.define(
     requested_by: {
       type: DataTypes.STRING,
     },
+    done_by_id: {
+      type: DataTypes.INTEGER, // match your User.user_id type
+      allowNull: true,
+    },
     request_date: {
       type: DataTypes.DATEONLY,
     },

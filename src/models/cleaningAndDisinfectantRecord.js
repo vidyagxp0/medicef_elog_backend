@@ -46,6 +46,10 @@ const CleaningAndDisinfectantRecord = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    done_by_id: {
+      type: DataTypes.INTEGER, // match your User.user_id type
+      allowNull: true,
+    },
     total_volume_of_solution: {
       type: DataTypes.STRING,
       allowNull: false,

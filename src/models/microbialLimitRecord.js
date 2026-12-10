@@ -54,6 +54,10 @@ const MicrobialLimitRecord = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    done_by_id: {
+      type: DataTypes.INTEGER, // match your User.user_id type
+      allowNull: true,
+    },
     results_of_tbc: {
       type: DataTypes.STRING,
       allowNull: false,

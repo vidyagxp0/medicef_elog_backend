@@ -876,12 +876,14 @@ if (isRevision) {
                     done_by: record?.done_by,
                     reviewed_by: record?.reviewed_by,
                     remarks: record?.remarks,
+                    done_by_id: req.user.userId
                   };
 
                   const createdRecord = await AreaCleaningRecord.create(
                     newRecordData,
                     { transaction }
                   );
+                
 
                   // Create audit entries only for non-empty values
                   for (const [field, newValue] of Object.entries(newRecordData)) {

@@ -792,12 +792,18 @@ exports.EditColdChamber = async (req, res) => {
     checked_by: record?.checked_by,
     reviewed_by: record?.reviewed_by,
     remarks: record?.remarks,
+    done_by_id: req.user.userId
   };
 
   const createdRecord = await ColdChamberRecord.create(
     newRecordData,
     { transaction },
   );
+
+  //  const createdRecord = await ColdChamberRecord.create(
+  //     { ...newRecordData,  },
+  //     { transaction }
+  //   );
 
   for (const [field, newValue] of Object.entries(newRecordData)) {
     if (field === "form_id" || isEmptyAuditValue(newValue)) {

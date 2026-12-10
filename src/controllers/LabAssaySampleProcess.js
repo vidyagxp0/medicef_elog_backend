@@ -791,12 +791,18 @@ exports.EditLabAssaySample = async (req, res) => {
     checked_by: record?.checked_by,
     reviewed_by: record?.reviewed_by,
     remarks: record?.remarks,
+    done_by_id: req.user.userId
   };
 
   const createdRecord = await LabAssaySampleRecord.create(
     newRecordData,
     { transaction }
   );
+
+  //  const createdRecord = await LabAssaySampleRecord.create(
+  //   { ...newRecordData,  },
+  //   { transaction }
+  // );
 
   // Empty values will not be saved in EffectiveChangeAudit
   for (const [field, newValue] of Object.entries(newRecordData)) {

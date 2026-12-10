@@ -773,6 +773,7 @@ if (isRevision) {
             reviewed_by: record?.reviewed_by,
             remarks: record?.remarks,
             checked_at: record?.checked_at,
+            done_by_id: req.user.userId
           };
 
   // Create and capture record
@@ -780,6 +781,11 @@ if (isRevision) {
             newRecordData,
             { transaction }
           );
+
+          // const createdRecord = await filterCleaningRecord.create(
+          //   { ...newRecordData,  },
+          //   { transaction }
+          // );
 
         // Create audit entries
           for (const [field, newValue] of Object.entries(newRecordData)) {

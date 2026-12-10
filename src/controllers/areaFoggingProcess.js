@@ -738,6 +738,7 @@ if (isRevision) {
             done_by: record?.done_by,
             reviewed_by: record?.reviewed_by,
             remarks: record?.remarks,
+            done_by_id: req.user.userId
           };
 
           // 1. Create record (existing functionality)
@@ -745,6 +746,7 @@ if (isRevision) {
             newRecordData,
             { transaction }
           );
+          
 
           // 2. Create audit entries for every field
           for (const [field, newValue] of Object.entries(newRecordData)) {

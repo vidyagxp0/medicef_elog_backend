@@ -835,12 +835,18 @@ const isEmptyAuditValue = (value) => {
     dbc_verifiedby: record?.dbc_verifiedby,
     checked_by: record?.checked_by,
     remarks: record?.remarks,
+    done_by_id: req.user.userId
   };
 
   const createdRecord = await DispensingBoothRecord.create(
     newRecordData,
     { transaction },
   );
+
+  // const createdRecord = await DispensingBoothRecord.create(
+  //     { ...newRecordData,  },
+  //     { transaction }
+  //   );
 
   for (const [field, newValue] of Object.entries(newRecordData)) {
     if (field === "form_id" || isEmptyAuditValue(newValue)) {

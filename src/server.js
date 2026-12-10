@@ -2777,6 +2777,560 @@ const ensureUserIdentityConstraints = async () => {
   }
 };
 
+
+const ensureDifferentialPressureDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DifferentialPressureRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureEquipmentUsageDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "EquipmentUsageRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureAreaCleaningDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "AreaCleaningRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDpMonitoringDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DPMonitoringRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureAhuOperationDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "AhuOperationRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureInstrumentDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "instrumentUsageRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureIFoggingDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "foggingSolutionRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureAreaFogginDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "areaFoggingRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureFiterCleaningDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "filterCleaningRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureMediaConsumptionDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "mediaConsumptionRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDisinfectantDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DisinfectantStockRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureLABDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "LabAssaySampleRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDispensingRecoerdDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DispensingRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureColdChamberDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "ColdChamberRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDispensingBoothDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DispensingBoothRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureCleaningAndDisinfectantDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "CleaningAndDisinfectantRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureVerficationRecordDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DailyVerificationRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDailyCalibrationDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DailyCalibrationRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureBalanceUsesRecordDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "BalanceUsesRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureMicroBiallimiDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "microbiallimitrecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureAutoClaveDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "autoclavesterelizationrecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureBreakDownDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "breakdownmaintenancerecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureReturnFinishedDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "returnedfinishedrecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureDrainCleaningDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "draincleaningrecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -2823,6 +3377,30 @@ const startServer = async () => {
     await ensureBalanceUsesFormRevisionColumns();
     await ensureCleaningAndDisinfectantFormRevisionColumns();
     await ensureDailyCalibrationFormRevisionColumns();
+    await ensureDifferentialPressureDoneByIdColumn();
+    await ensureEquipmentUsageDoneByIdColumn();
+    await ensureAreaCleaningDoneByIdColumn();
+    await ensureDpMonitoringDoneByIdColumn();
+    await ensureAhuOperationDoneByIdColumn();
+    await ensureInstrumentDoneByIdColumn();
+    await ensureIFoggingDoneByIdColumn();
+    await ensureAreaFogginDoneByIdColumn();
+    await ensureFiterCleaningDoneByIdColumn();
+    await ensureMediaConsumptionDoneByIdColumn();
+    await ensureDisinfectantDoneByIdColumn();
+    await ensureLABDoneByIdColumn();
+    await ensureDispensingRecoerdDoneByIdColumn();
+    await ensureColdChamberDoneByIdColumn();
+    await ensureDispensingBoothDoneByIdColumn();
+    await ensureCleaningAndDisinfectantDoneByIdColumn();
+    await ensureVerficationRecordDoneByIdColumn();
+    await ensureDailyCalibrationDoneByIdColumn();
+    await ensureBalanceUsesRecordDoneByIdColumn();
+    await ensureMicroBiallimiDoneByIdColumn();
+    await ensureAutoClaveDoneByIdColumn();
+    await ensureBreakDownDoneByIdColumn();
+    await ensureReturnFinishedDoneByIdColumn();
+    await ensureDrainCleaningDoneByIdColumn();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log(

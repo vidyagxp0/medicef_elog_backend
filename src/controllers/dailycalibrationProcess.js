@@ -847,12 +847,18 @@ exports.EditDailyCalibration = async (req, res) => {
             remarks: record?.remarks,
             certificateNo: record?.certificateNo,
             wtBoxId: record?.wtBoxId,
+            done_by_id: req.user.userId 
           };
 
           const createdRecord = await DailyCalibrationRecord.create(
             newRecordData,
             { transaction }
           );
+
+          // const createdRecord = await  DailyCalibrationRecord.create(
+          //   { ...newRecordData, },
+          //   { transaction }
+          // );
 
           // Add only non-empty values to EffectiveChangeAudit
           for (const [field, newValue] of Object.entries(newRecordData)) {

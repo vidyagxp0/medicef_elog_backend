@@ -477,6 +477,8 @@ if (isRevision) {
       additionalInfo,
     } = req.body;
 
+  
+
     const { form_id } = req.params;
 
     if (!form_id) {
@@ -863,12 +865,14 @@ if (isRevision) {
         checked_by: record?.checked_by,
         reviewed_by: record?.reviewed_by,
         approved_by: record?.approved_by,
+        done_by_id: req.user.userId 
       };
 
-      const newRecord = await DifferentialPressureRecord.create(
-        newRecordData,
+        const newRecord = await DifferentialPressureRecord.create(
+        { ...newRecordData },
         { transaction }
       );
+     
 
       // Create audit entries only for non-empty values
       for (const [field, newValue] of Object.entries(newRecordData)) {
@@ -1584,3 +1588,48 @@ exports.sendReportOnMail = async (req, res) => {
     });
   }
 };
+
+// exports.GetFormData = async (req, res) => {
+//   try {
+//     const { processId, formId } = req.params;
+
+//     console.log("processId",processId)
+//     console.log("formId",formId)
+
+//     const response = await DifferentialPressureForm.findOne({
+//         where: {
+//           process_id: processId,
+//           form_id: formId,
+//         },
+//       });
+
+      
+//           const initiatorId = response.initiator_id;
+
+//            const user = await User.findOne({
+//       where:{
+//         user_id:initiatorId
+//       }
+//     }) 
+//       console.log(user)
+
+//         console.log("Initiator ID:", initiatorId);
+    
+
+       
+
+//     // Your logic here
+
+//     return res.status(200).json({
+//       data:user,
+//       success: true,
+//       message: "Data fetched successfully",
+//     });
+//   } catch (error) {
+//     console.error("Error fetching form data:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal server error",
+//     });
+//   }
+// };

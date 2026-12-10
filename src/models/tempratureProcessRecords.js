@@ -47,6 +47,10 @@ const TempraturePressureRecord = sequelize.define(
     done_by: {
       type: DataTypes.STRING,
     },
+    done_by_id: {
+    type: DataTypes.INTEGER, // match your User.user_id type
+    allowNull: true,
+    },
     checked_by: {
       type: DataTypes.STRING,
     },

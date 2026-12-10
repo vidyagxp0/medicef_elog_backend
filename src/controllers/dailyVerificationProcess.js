@@ -1514,12 +1514,18 @@ exports.EditDailyVerification = async (req, res) => {
             reviewed_by: record?.reviewed_by,
             verified_by: record?.verified_by,
             remarks: record?.remarks,
+            done_by_id: req.user.userId 
           };
 
           const createdRecord = await DailyVerificationRecord.create(
             newRecordData,
             { transaction },
           );
+
+          // const createdRecord = await  DailyVerificationRecord.create(
+          //   { ...newRecordData, },
+          //   { transaction }
+          // );
 
           for (const [field, newValue] of Object.entries(newRecordData)) {
             if (field === "form_id" || isEmptyAuditValue(newValue)) {

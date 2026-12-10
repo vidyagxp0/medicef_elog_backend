@@ -794,6 +794,7 @@ exports.EditAutoclaveSterelization = async (req, res) => {
         checked_by: record?.checked_by,
         reviewed_by: record?.reviewed_by,
         remarks: record?.remarks,
+        done_by_id: req.user.userId,
       };
 
   const createdRecord = await AutoclaveSterelizationRecord.create(

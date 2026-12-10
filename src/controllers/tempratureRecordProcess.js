@@ -379,10 +379,12 @@ exports.EditTempratureRecord = async (req, res) => {
     initiatorComment,
     initiatorDeclaration,
     additionalInfo,
+  
   } = req.body;
 
   // Check for required fields and provide specific error messages
 
+  console.log(req.body)
   if (!form_id) {
     return res
       .status(400)
@@ -860,13 +862,14 @@ pushEffectiveAudit(
             done_by: record?.done_by,
             reviewed_by: record?.reviewed_by,
             approved_by: record?.approved_by,
+            done_by_id: req.user.userId, 
           };
 
   // Create record and get generated record_id
           const createdRecord = await TempratureProcessRecord.create(
-              newRecordData,
-              { transaction }
-            );
+            { ...newRecordData },
+            { transaction }
+          );
 
   // Create audit entries for newly created record
             for (const [field, newValue] of Object.entries(newRecordData)) {

@@ -817,6 +817,7 @@ exports.EditBreakdownMaintenance = async (req, res) => {
           record?.checked_by_engineering_sign_date,
         verified_by_head_engineering_sign_date:
           record?.verified_by_head_engineering_sign_date,
+          done_by_id: req.user.userId,
       };
 
       const createdRecord = await BreakdownMaintenanceRecord.create(

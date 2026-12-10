@@ -776,6 +776,7 @@ pushEffectiveAudit(
             remarks: record?.remarks,
             done_by: record?.done_by,
             reviewed_by: record?.reviewed_by,
+            done_by_id: req.user.userId
           };
 
           // Step 2: Create record
@@ -783,6 +784,8 @@ pushEffectiveAudit(
             newRecordData,
             { transaction }
           );
+
+           
 
           // Step 3: Generate audit entries
           for (const [field, newValue] of Object.entries(newRecordData)) {

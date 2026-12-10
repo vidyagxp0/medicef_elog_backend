@@ -755,6 +755,7 @@ const isEmptyAuditValue = (value) => {
           done_by: record?.done_by,
           reviewed_by: record?.reviewed_by,
           remarks: record?.remarks,
+          done_by_id: req.user.userId
         };
 
         // Record create karo
@@ -763,6 +764,7 @@ const isEmptyAuditValue = (value) => {
           { transaction }
         );
 
+        
         // Sirf non-empty fields ka audit save hoga
           for (const [field, newValue] of Object.entries(newRecordData)) {
             if (field === "form_id" || isEmptyAuditValue(newValue)) {

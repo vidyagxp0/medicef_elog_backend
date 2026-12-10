@@ -791,12 +791,18 @@ const isEmptyAuditValue = (value) => {
     remarks: record?.remarks,
     prepared_at: parseTimestamp(record?.prepared_at),
     entry_at: parseTimestamp(record?.entry_at),
+    done_by_id: req.user.userId
   };
 
   const createdRecord = await CleaningAndDisinfectantRecord.create(
     newRecordData,
     { transaction }
   );
+
+  //  const createdRecord = await CleaningAndDisinfectantRecord.create(
+  //     { ...newRecordData,  },
+  //     { transaction }
+  //   );
 
   // Create audit entries only for non-empty values
       for (const [field, newValue] of Object.entries(newRecordData)) {

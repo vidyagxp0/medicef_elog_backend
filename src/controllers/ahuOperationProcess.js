@@ -735,10 +735,15 @@ exports.EditAHU = async (req, res) => {
         };
 
         // Step 2: Create record and capture returned row
-        const createdRecord = await ahuOperationRecord.create(
-          newRecordData,
-          { transaction }
-        );
+        // const createdRecord = await ahuOperationRecord.create(
+        //   newRecordData,
+        //   { transaction }
+        // );
+
+         const createdRecord = await ahuOperationRecord.create(
+            { ...newRecordData, done_by_id: req.user.userId },
+            { transaction }
+          );
 
         // Step 3: Create audit entries
         for (const [field, newValue] of Object.entries(newRecordData)) {

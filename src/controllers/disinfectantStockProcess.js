@@ -778,12 +778,18 @@ exports.EditDisinfectantStock = async (req, res) => {
             remarks: record?.remarks,
             checked_by: record?.checked_by,
             reviewed_by: record?.reviewed_by,
+            done_by_id: req.user.userId
           };
 
           const createdRecord = await disinfectantStockRecord.create(
             newRecordData,
             { transaction },
           );
+
+          //  const createdRecord = await disinfectantStockRecord.create(
+          //   { ...newRecordData,  },
+          //   { transaction }
+          // );
 
           // Save only non-empty fields in EffectiveChangeAudit
           for (const [field, newValue] of Object.entries(newRecordData)) {

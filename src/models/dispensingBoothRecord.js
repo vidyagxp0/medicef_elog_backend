@@ -90,6 +90,10 @@ const DispensingBoothRecord = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    done_by_id: {
+      type: DataTypes.INTEGER, // match your User.user_id type
+      allowNull: true,
+    },
     dbc_verifiedby: {
       type: DataTypes.STRING,
       allowNull: false,

@@ -349,7 +349,7 @@ if (isRevision) {
 };
 
 // edit differential pressure elog details
-  exports.EditEquipmentUsage = async (req, res) => {
+exports.EditEquipmentUsage = async (req, res) => {
     const {
       department_id,
       description,
@@ -755,6 +755,7 @@ if (isRevision) {
               done_by: record?.done_by,
               reviewed_by: record?.reviewed_by,
               verified_by: record?.verified_by,
+              done_by_id: req.user.userId
             };
 
             // 1. Create new record
@@ -762,6 +763,8 @@ if (isRevision) {
               newRecordData,
               { transaction }
             );
+            
+
 
             // 2. Create audit for every provided field
             for (const [field, newValue] of Object.entries(newRecordData)) {

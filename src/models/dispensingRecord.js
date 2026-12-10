@@ -70,6 +70,10 @@ const DispensingRecord = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    done_by_id: {
+      type: DataTypes.INTEGER, // match your User.user_id type
+      allowNull: true,
+    },
      cleaningVerifiedBy: {
       type: DataTypes.STRING,
       allowNull: false,
