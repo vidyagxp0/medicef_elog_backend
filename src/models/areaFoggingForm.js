@@ -162,6 +162,19 @@ const areaFoggingForm = sequelize.define("areaFoggingForm", {
     type: DataTypes.DATE,
     allowNull: true,
   },
+
+  provision_justification: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+
+  is_provision_locked: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+
+
 workflow_state_id: {
   type: DataTypes.INTEGER,
   defaultValue: 1,

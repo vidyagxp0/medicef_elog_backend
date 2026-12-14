@@ -176,6 +176,17 @@
                     <%= reportData?.departmentName || "Not Applicable" %>
                 </td>
             </tr>
+             <tr>
+              <td class="label">Elog Status</td>
+              <td class="value">
+                <%= reportData?.is_revision_locked == null
+                  ? "Not Applicable"
+                  : reportData.is_revision_locked
+                    ? "Closed"
+                    : "Open"
+                %>
+              </td>
+            </tr>
       </tbody>
     </table>
 

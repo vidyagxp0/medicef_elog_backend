@@ -3330,6 +3330,56 @@ const ensureDrainCleaningDoneByIdColumn = async () => {
   }
 };
 
+const ensureAreaFoggingProvisionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "areafoggingforms";
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+    {
+      name:"provision_justification",
+      definition:{
+        type:DataTypes.TEXT,
+        allowNull:true,
+      }
+    },
+    {
+      name:"is_provision_locked",
+      definition:{
+        type:DataTypes.BOOLEAN,
+        allowNull:false,
+        defaultValue: false,
+      }
+    }
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(
+          `Added ${column.name} column to ${tableName}`
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "DailyVerification revision migration error:",
+      error.message
+    );
+
+    throw error;
+  }
+};
+
+
+
 
 const startServer = async () => {
   try {
@@ -3401,6 +3451,7 @@ const startServer = async () => {
     await ensureBreakDownDoneByIdColumn();
     await ensureReturnFinishedDoneByIdColumn();
     await ensureDrainCleaningDoneByIdColumn();
+    await ensureAreaFoggingProvisionColumns();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log(

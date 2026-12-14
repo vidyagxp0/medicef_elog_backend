@@ -362,8 +362,9 @@ if (isRevision) {
         initiatorComment,
         initiatorDeclaration,
         additionalInfo,
+        provisionJustification,
+        isProvisionLocked
       } = req.body;
-
       const { form_id } = req.params;
 
       if (!form_id) {
@@ -632,6 +633,8 @@ if (isRevision) {
             : form.additionalAttachment,
           initiatorComment,
           additionalInfo,
+          provision_justification:provisionJustification,
+          is_provision_locked: isProvisionLocked
         },
         { transaction }
       );
@@ -807,6 +810,7 @@ if (isRevision) {
 exports.generateReport = async (req, res) => {
   try {
     let reportData = req.body.reportData;
+    console.log("Report Data:", JSON.stringify(reportData, null, 2));
     const date = new Date();
     const formattedDate = date.toLocaleString("en-US", {
       timeZone: "Asia/Kolkata",
