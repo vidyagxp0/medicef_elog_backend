@@ -3330,6 +3330,31 @@ const ensureDrainCleaningDoneByIdColumn = async () => {
   }
 };
 
+const ensureTempratureDoneByIdColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "TempratureRecords"; // real table name of TempratureProcessRecord
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription["done_by_id"]) {
+      await queryInterface.addColumn(tableName, "done_by_id", {
+        type: DataTypes.INTEGER, // match User.user_id type
+        allowNull: true,
+      });
+
+      
+    } else {
+      console.log(`done_by_id already exists in ${tableName}`);
+    }
+  } catch (error) {
+    console.error("done_by_id migration error:", error.message);
+    throw error;
+  }
+};
+
+
+
 const ensureAreaFoggingProvisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
@@ -3452,6 +3477,7 @@ const startServer = async () => {
     await ensureReturnFinishedDoneByIdColumn();
     await ensureDrainCleaningDoneByIdColumn();
     await ensureAreaFoggingProvisionColumns();
+    await ensureTempratureDoneByIdColumn();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log(
