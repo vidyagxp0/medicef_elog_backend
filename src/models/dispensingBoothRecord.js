@@ -104,6 +104,14 @@ const DispensingBoothRecord = sequelize.define(
     remarks: {
       type: DataTypes.STRING,
     },
+    checked_at_doneBy: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+    checked_at_checkedBy: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
   }
 );
 

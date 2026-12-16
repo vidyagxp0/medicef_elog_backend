@@ -3353,8 +3353,6 @@ const ensureTempratureDoneByIdColumn = async () => {
   }
 };
 
-
-
 const ensureAreaFoggingProvisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
@@ -3403,8 +3401,46 @@ const ensureAreaFoggingProvisionColumns = async () => {
   }
 };
 
+const ensureCheckedAtColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DispensingBoothRecords";
 
+    const tableDescription = await queryInterface.describeTable(tableName);
 
+    const columns = [
+      {
+        name: "checked_at_doneBy",
+        definition: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+      },
+      {
+        name: "checked_at_checkedBy",
+        definition: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+      },
+    ];
+
+    for (const column of columns) {
+      if (!tableDescription[column.name]) {
+        await queryInterface.addColumn(
+          tableName,
+          column.name,
+          column.definition
+        );
+
+        console.log(`Added ${column.name} column to ${tableName}`);
+      }
+    }
+  } catch (error) {
+    console.error("CheckedAt columns migration error:", error.message);
+    throw error;
+  }
+};
 
 const startServer = async () => {
   try {
@@ -3478,6 +3514,7 @@ const startServer = async () => {
     await ensureDrainCleaningDoneByIdColumn();
     await ensureAreaFoggingProvisionColumns();
     await ensureTempratureDoneByIdColumn();
+    await ensureCheckedAtColumns();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log(

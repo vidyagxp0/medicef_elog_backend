@@ -428,7 +428,7 @@ exports.EditDispensingBooth = async (req, res) => {
     initiatorComment,
     additionalInfo,
   } = req.body;
-
+  
   const normalizedLimitData = parseIfString(limitData, null);
 
   const { form_id } = req.params;
@@ -754,6 +754,8 @@ const isEmptyAuditValue = (value) => {
     dbc_doneby: record?.dbc_doneby,
     dbc_verifiedby: record?.dbc_verifiedby,
     checked_by: record?.checked_by,
+    checked_at_doneBy:record?.checked_at_DoneBy,
+    checked_at_checkedBy:record?.checked_at_checkedBy,
     remarks: record?.remarks,
   };
 
@@ -798,6 +800,8 @@ const isEmptyAuditValue = (value) => {
       dbc_doneby: record?.dbc_doneby,
       dbc_verifiedby: record?.dbc_verifiedby,
       checked_by: record?.checked_by,
+      checked_at_doneBy:record?.checked_at_DoneBy,
+      checked_at_checkedBy:record?.checked_at_checkedBy,
       remarks: record?.remarks,
     },
     {
@@ -835,6 +839,8 @@ const isEmptyAuditValue = (value) => {
     dbc_verifiedby: record?.dbc_verifiedby,
     checked_by: record?.checked_by,
     remarks: record?.remarks,
+    checked_at_doneBy:record?.checked_at_DoneBy,
+    checked_at_checkedBy:record?.checked_at_checkedBy,
     done_by_id: req.user.userId
   };
 
