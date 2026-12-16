@@ -571,6 +571,7 @@ exports.GetAllEffectiveElogs = async (req, res) => {
 exports.GetEffectiveElogsById = async (req, res) => {
   try {
     const { form_id, process_id } = req.params;
+    const { page: rawPage, limit: rawLimit, all, sortOrder } = req.query;
 
     if (!form_id || !process_id) {
       return res.status(400).json({
@@ -595,15 +596,56 @@ exports.GetEffectiveElogsById = async (req, res) => {
         process_id,
         workflow_state_id: "4",
       },
-      
       include: [
-        { model: record },
         { model: Process, attributes: ["process_id", "process"] },
         { model: User, as: approverAlias, attributes: ["user_id", "name"] },
       ],
       order: [["form_id", "DESC"]],
     });
 
+    const recordAssoc = Object.values(form.associations || {}).find(
+      (assoc) => assoc.target === record
+    );
+    const recordKey =
+      recordAssoc?.as ||
+      record?.options?.name?.plural ||
+      `${record.name}s`;
+    const orderCol = record.primaryKeyAttribute || "record_id";
+    const sortDir =
+      String(sortOrder || "ASC").toUpperCase() === "DESC" ? "DESC" : "ASC";
+
+    const returnAll = String(all).toLowerCase() === "true";
+    const totalRecords = await record.count({ where: { form_id } });
+
+    let limitNum;
+    let totalPages;
+    let currentPage;
+    let records;
+
+    if (returnAll) {
+      limitNum = totalRecords || 10;
+      totalPages = 1;
+      currentPage = 1;
+      records = await record.findAll({
+        where: { form_id },
+        order: [[orderCol, sortDir]],
+      });
+    } else {
+      limitNum = Math.min(Math.max(1, parseInt(rawLimit, 10) || 10), 100);
+      totalPages = Math.max(1, Math.ceil(totalRecords / limitNum));
+      currentPage =
+        String(rawPage).toLowerCase() === "last"
+          ? totalPages
+          : Math.min(Math.max(1, parseInt(rawPage, 10) || 1), totalPages);
+      const offset = (currentPage - 1) * limitNum;
+
+      records = await record.findAll({
+        where: { form_id },
+        order: [[orderCol, sortDir]],
+        limit: limitNum,
+        offset,
+      });
+    }
 
     const supportsRevision = Boolean(
       form.rawAttributes?.revision_of_form_id
@@ -633,16 +675,28 @@ exports.GetEffectiveElogsById = async (req, res) => {
 
         return {
           ...currentData,
+          [recordKey]: records,
           parent_record_id: parentRecordId,
           parent_record_name: parentRecordName,
         };
       })
     );
 
-
     return res.json({
       error: false,
       data: responseData,
+      pagination: {
+        totalRecords,
+        totalPages,
+        currentPage,
+        limit: limitNum,
+        hasNextPage: currentPage < totalPages,
+        hasPrevPage: currentPage > 1,
+      },
+      totalRecords,
+      totalPages,
+      page: currentPage,
+      limit: limitNum,
     });
   } catch (error) {
     return res.status(500).json({
