@@ -9,7 +9,7 @@ const helmet = require("helmet");
 const { sequelize, connectToDB } = require("./config/db");
 const { DataTypes } = require("sequelize");
 const initWorkflowTransitions = require("./models/script/initWorkflowTransitions");
-const inituserRolesSync  = require("./models/script/userRolesSync");
+const inituserRolesSync = require("./models/script/userRolesSync");
 
 const config = require("./config/config.json");
 
@@ -59,7 +59,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: "*",
-  })
+  }),
 );
 
 app.use(
@@ -67,14 +67,10 @@ app.use(
     frameguard: false,
     contentSecurityPolicy: {
       directives: {
-        frameAncestors: [
-          "'self'",
-          "https://elogmedicef-dev.vidyagxp.com",
-          "*",
-        ]
-      }
-    }
-  })
+        frameAncestors: ["'self'", "https://elogmedicef-dev.vidyagxp.com", "*"],
+      },
+    },
+  }),
 );
 
 app.use(
@@ -83,7 +79,7 @@ app.use(
     setHeaders: (res) => {
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     },
-  })
+  }),
 );
 
 app.use((req, res, next) => {
@@ -122,9 +118,9 @@ app.use("/drain-cleaning", drainCleaningFormRoutes);
 app.use("/breakdown-maintenance", breakdownMaintenanceRoutes);
 app.use("/cleaning-disinfectant", cleaningAndDisinfectantRoutes);
 app.use("/daily-calibration", dailyCalibrationRoutes);
- app.use("/balance-uses", balanceUsesRoutes);
+app.use("/balance-uses", balanceUsesRoutes);
 app.use("/daily-verification", dailyVerificationRoutes);
- app.use("/revision-history", revisionHistoryRoutes);
+app.use("/revision-history", revisionHistoryRoutes);
 // app.use("/monthly-calibration", monthlyCalibrationRoutes);
 app.use("/workflow", workFLow);
 
@@ -147,7 +143,9 @@ const ensureDrainCleaningColumns = async () => {
     } catch (e) {}
 
     try {
-      const recordDesc = await queryInterface.describeTable("DrainCleaningRecords");
+      const recordDesc = await queryInterface.describeTable(
+        "DrainCleaningRecords",
+      );
       if (recordDesc && !recordDesc.month) {
         await queryInterface.addColumn("DrainCleaningRecords", "month", {
           type: DataTypes.INTEGER,
@@ -179,7 +177,7 @@ const ensureDisinfectantStockProductNameColumn = async () => {
     const queryInterface = sequelize.getQueryInterface();
 
     const tableDescription = await queryInterface.describeTable(
-      "DisinfectantStockRecords"
+      "DisinfectantStockRecords",
     );
 
     if (!tableDescription.product_name) {
@@ -189,20 +187,15 @@ const ensureDisinfectantStockProductNameColumn = async () => {
         {
           type: DataTypes.STRING,
           allowNull: true,
-        }
+        },
       );
 
-      console.log(
-        "Added product_name column to DisinfectantStockRecords"
-      );
+      console.log("Added product_name column to DisinfectantStockRecords");
     } else {
       console.log("product_name column already exists");
     }
   } catch (error) {
-    console.error(
-      "DisinfectantStock migration error:",
-      error.message
-    );
+    console.error("DisinfectantStock migration error:", error.message);
 
     throw error;
   }
@@ -313,21 +306,16 @@ const ensureDailyVerificationRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -367,15 +355,12 @@ const ensureCleaningAndDisinfectantColumns = async () => {
     const model = sequelize.models.CleaningAndDisinfectantRecord;
 
     if (!model) {
-      throw new Error(
-        "CleaningAndDisinfectantRecord model is not registered"
-      );
+      throw new Error("CleaningAndDisinfectantRecord model is not registered");
     }
 
     const tableName = model.getTableName();
 
-    const tableDescription =
-      await queryInterface.describeTable(tableName);
+    const tableDescription = await queryInterface.describeTable(tableName);
 
     const columns = ["prepared_at", "entry_at"];
 
@@ -393,9 +378,9 @@ const ensureCleaningAndDisinfectantColumns = async () => {
       }
     }
   } catch (error) {
-    console.error(
-      "CleaningAndDisinfectantRecords migration error:",)}
-    }
+    console.error("CleaningAndDisinfectantRecords migration error:");
+  }
+};
 const ensureAreaFoggingRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
@@ -462,21 +447,16 @@ const ensureAreaFoggingRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -548,21 +528,16 @@ const ensureEquipmentUsageRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -634,21 +609,16 @@ const ensureInstrumentUsageFormRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -720,21 +690,16 @@ const ensureDifferentialPressureRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -806,21 +771,16 @@ const ensureTempratureProcessFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -892,21 +852,16 @@ const ensureAreaCleaningFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -978,21 +933,16 @@ const ensureDpMonitoringFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1064,21 +1014,16 @@ const ensureAhuOperationFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1150,21 +1095,16 @@ const ensureFoggingSolutionsFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1236,21 +1176,16 @@ const ensureFiterCleaningFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1322,21 +1257,16 @@ const ensureMediaConsumptionFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1408,21 +1338,16 @@ const ensureDisinfectantStockFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1494,21 +1419,16 @@ const ensureLabAssaySampleFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
 
     console.log("DailyVerification revision columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1580,19 +1500,14 @@ const ensureMicrobialLimitFormsFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -1664,26 +1579,20 @@ const ensureDispensingBoothFormsRevisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
-
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureAutoClaveSterelizationFormsRevisionColumns= async () => {
+const ensureAutoClaveSterelizationFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "AutoclaveSterelizationForms";
@@ -1749,25 +1658,20 @@ const ensureAutoClaveSterelizationFormsRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureColdChamberFormsRevisionColumns= async () => {
+const ensureColdChamberFormsRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "ColdChamberForms";
@@ -1833,25 +1737,20 @@ const ensureColdChamberFormsRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureReturnedFinishedFormRevisionColumns= async () => {
+const ensureReturnedFinishedFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "ReturnedFinishedForms";
@@ -1917,25 +1816,20 @@ const ensureReturnedFinishedFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureDispensingFormRevisionColumns= async () => {
+const ensureDispensingFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "DispensingForms";
@@ -2001,25 +1895,20 @@ const ensureDispensingFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureDrainCleaningFormRevisionColumns= async () => {
+const ensureDrainCleaningFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "DrainCleaningForms";
@@ -2085,25 +1974,20 @@ const ensureDrainCleaningFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureBreakDownMaintenanceRevisionColumns= async () => {
+const ensureBreakDownMaintenanceRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "BreakdownMaintenanceForms";
@@ -2169,25 +2053,20 @@ const ensureBreakDownMaintenanceRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureBalanceUsesFormRevisionColumns= async () => {
+const ensureBalanceUsesFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "BalanceUsesForms";
@@ -2253,25 +2132,20 @@ const ensureBalanceUsesFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureCleaningAndDisinfectantFormRevisionColumns= async () => {
+const ensureCleaningAndDisinfectantFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "CleaningAndDisinfectantForms";
@@ -2337,25 +2211,20 @@ const ensureCleaningAndDisinfectantFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
 };
 
-const ensureDailyCalibrationFormRevisionColumns= async () => {
+const ensureDailyCalibrationFormRevisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableName = "DailyCalibrationForms";
@@ -2421,19 +2290,14 @@ const ensureDailyCalibrationFormRevisionColumns= async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -2490,11 +2354,7 @@ const ensureUserPasswordPolicyColumns = async () => {
     // ----------------------------------------------------
     for (const column of columns) {
       if (!userDescription[column.name]) {
-        await queryInterface.addColumn(
-          "Users",
-          column.name,
-          column.definition
-        );
+        await queryInterface.addColumn("Users", column.name, column.definition);
 
         console.log(`Added ${column.name} column to Users`);
       }
@@ -2516,9 +2376,8 @@ const ensureUserPasswordPolicyColumns = async () => {
       .then((tables) =>
         tables.some(
           (table) =>
-            String(table).toLowerCase() ===
-            migrationTable.toLowerCase()
-        )
+            String(table).toLowerCase() === migrationTable.toLowerCase(),
+        ),
       );
 
     if (!tableExists) {
@@ -2552,7 +2411,7 @@ const ensureUserPasswordPolicyColumns = async () => {
         FROM ${migrationTable}
         WHERE migration_name = 'initial_user_password_change_required'
         LIMIT 1
-      `
+      `,
     );
 
     // ----------------------------------------------------
@@ -2568,7 +2427,7 @@ const ensureUserPasswordPolicyColumns = async () => {
           `,
           {
             transaction,
-          }
+          },
         );
 
         await sequelize.query(
@@ -2583,23 +2442,18 @@ const ensureUserPasswordPolicyColumns = async () => {
           `,
           {
             transaction,
-          }
+          },
         );
       });
 
       console.log(
-        "Initial password change requirement applied to existing users."
+        "Initial password change requirement applied to existing users.",
       );
     } else {
-      console.log(
-        "Initial user password migration already completed."
-      );
+      console.log("Initial user password migration already completed.");
     }
   } catch (error) {
-    console.error(
-      "User password policy migration error:",
-      error.message
-    );
+    console.error("User password policy migration error:", error.message);
   }
 };
 
@@ -2608,28 +2462,19 @@ const ensureDailyCalibrationDateTimeColumn = async () => {
     const queryInterface = sequelize.getQueryInterface();
 
     const tableDescription = await queryInterface.describeTable(
-      "DailyCalibrationRecords"
+      "DailyCalibrationRecords",
     );
 
     if (!tableDescription.dateTime) {
-      await queryInterface.addColumn(
-        "DailyCalibrationRecords",
-        "dateTime",
-        {
-          type: DataTypes.DATE,
-          allowNull: true,
-        }
-      );
+      await queryInterface.addColumn("DailyCalibrationRecords", "dateTime", {
+        type: DataTypes.DATE,
+        allowNull: true,
+      });
 
-      console.log(
-        "Added dateTime column to DailyCalibrationRecords"
-      );
+      console.log("Added dateTime column to DailyCalibrationRecords");
     }
   } catch (error) {
-    console.error(
-      "DailyCalibrationRecords migration error:",
-      error.message
-    );
+    console.error("DailyCalibrationRecords migration error:", error.message);
   }
 };
 const ensureDailyCalibrationRecordColumns = async () => {
@@ -2638,8 +2483,7 @@ const ensureDailyCalibrationRecordColumns = async () => {
 
     const tableName = "DailyCalibrationRecords";
 
-    const tableDescription =
-      await queryInterface.describeTable(tableName);
+    const tableDescription = await queryInterface.describeTable(tableName);
 
     const columns = ["certificateNo", "wtBoxId"];
 
@@ -2657,14 +2501,9 @@ const ensureDailyCalibrationRecordColumns = async () => {
       }
     }
 
-    console.log(
-      "DailyCalibrationRecords columns checked successfully."
-    );
+    console.log("DailyCalibrationRecords columns checked successfully.");
   } catch (error) {
-    console.error(
-      "DailyCalibrationRecords migration error:",
-      error.message
-    );
+    console.error("DailyCalibrationRecords migration error:", error.message);
 
     throw error;
   }
@@ -2674,20 +2513,13 @@ const ensureEffectiveChangeAuditTable = async () => {
   try {
     await EffectiveChangeAudit.sync();
 
-    console.log(
-      "EffectiveChangeAudit table checked/created successfully."
-    );
+    console.log("EffectiveChangeAudit table checked/created successfully.");
   } catch (error) {
-    console.error(
-      "EffectiveChangeAudit table creation error:",
-      error.message
-    );
+    console.error("EffectiveChangeAudit table creation error:", error.message);
 
     throw error;
   }
 };
-
-
 
 // ------------------ AUDIT REVIEW TABLE ------------------
 
@@ -2695,14 +2527,9 @@ const ensureElogAuditReviewsTable = async () => {
   try {
     await ElogAuditReview.sync();
 
-    console.log(
-      "ElogAuditReviews table checked/created successfully."
-    );
+    console.log("ElogAuditReviews table checked/created successfully.");
   } catch (error) {
-    console.error(
-      "ElogAuditReviews table creation error:",
-      error.message
-    );
+    console.error("ElogAuditReviews table creation error:", error.message);
 
     throw error;
   }
@@ -2718,7 +2545,7 @@ const ensureUserIdentityConstraints = async () => {
        WHERE userName IS NOT NULL
        GROUP BY userName
        HAVING COUNT(*) > 1`,
-      { type: sequelize.QueryTypes.SELECT }
+      { type: sequelize.QueryTypes.SELECT },
     );
     const duplicateEmployeeIDs = await sequelize.query(
       `SELECT employeeID, COUNT(*) AS conflict_count
@@ -2726,7 +2553,7 @@ const ensureUserIdentityConstraints = async () => {
        WHERE employeeID IS NOT NULL
        GROUP BY employeeID
        HAVING COUNT(*) > 1`,
-      { type: sequelize.QueryTypes.SELECT }
+      { type: sequelize.QueryTypes.SELECT },
     );
     const [crossFieldRows] = await sequelize.query(
       `SELECT a.user_id AS user_id_a, a.userName AS user_name_a,
@@ -2741,42 +2568,55 @@ const ensureUserIdentityConstraints = async () => {
        FROM Users a
        JOIN Users b
          ON b.userName = a.employeeID
-        AND b.user_id <> a.user_id`
+        AND b.user_id <> a.user_id`,
     );
 
-    if (duplicateUserNames.length || duplicateEmployeeIDs.length || crossFieldRows.length) {
+    if (
+      duplicateUserNames.length ||
+      duplicateEmployeeIDs.length ||
+      crossFieldRows.length
+    ) {
       console.error("[IDENTITY MIGRATION] Conflicting identifiers found:");
       for (const row of duplicateUserNames) {
-        console.error(`Duplicate userName: ${row.userName} (${row.conflict_count} accounts)`);
+        console.error(
+          `Duplicate userName: ${row.userName} (${row.conflict_count} accounts)`,
+        );
       }
       for (const row of duplicateEmployeeIDs) {
-        console.error(`Duplicate employeeID: ${row.employeeID} (${row.conflict_count} accounts)`);
+        console.error(
+          `Duplicate employeeID: ${row.employeeID} (${row.conflict_count} accounts)`,
+        );
       }
       for (const row of crossFieldRows) {
-        console.error(`Cross-field identity conflict: user ${row.user_id_a} / user ${row.user_id_b}`);
+        console.error(
+          `Cross-field identity conflict: user ${row.user_id_a} / user ${row.user_id_b}`,
+        );
       }
       return;
     }
 
-    await queryInterface.addIndex("Users", ["userName"], {
-      name: "users_unique_user_name",
-      unique: true,
-    }).catch((error) => {
-      if (!/Duplicate key|already exists/i.test(error.message)) throw error;
-    });
-    await queryInterface.addIndex("Users", ["employeeID"], {
-      name: "users_unique_employee_id",
-      unique: true,
-    }).catch((error) => {
-      if (!/Duplicate key|already exists/i.test(error.message)) throw error;
-    });
+    await queryInterface
+      .addIndex("Users", ["userName"], {
+        name: "users_unique_user_name",
+        unique: true,
+      })
+      .catch((error) => {
+        if (!/Duplicate key|already exists/i.test(error.message)) throw error;
+      });
+    await queryInterface
+      .addIndex("Users", ["employeeID"], {
+        name: "users_unique_employee_id",
+        unique: true,
+      })
+      .catch((error) => {
+        if (!/Duplicate key|already exists/i.test(error.message)) throw error;
+      });
 
     console.log("User Name and Employee ID unique indexes ensured.");
   } catch (error) {
     console.error("User identity constraint migration error:", error.message);
   }
 };
-
 
 const ensureDifferentialPressureDoneByIdColumn = async () => {
   try {
@@ -2790,8 +2630,6 @@ const ensureDifferentialPressureDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2813,8 +2651,6 @@ const ensureEquipmentUsageDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2836,8 +2672,6 @@ const ensureAreaCleaningDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2859,8 +2693,6 @@ const ensureDpMonitoringDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2882,8 +2714,6 @@ const ensureAhuOperationDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2905,8 +2735,6 @@ const ensureInstrumentDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2928,8 +2756,6 @@ const ensureIFoggingDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2951,8 +2777,6 @@ const ensureAreaFogginDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2974,8 +2798,6 @@ const ensureFiterCleaningDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -2997,8 +2819,6 @@ const ensureMediaConsumptionDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3020,8 +2840,6 @@ const ensureDisinfectantDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3043,8 +2861,6 @@ const ensureLABDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3066,8 +2882,6 @@ const ensureDispensingRecoerdDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3089,8 +2903,6 @@ const ensureColdChamberDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3112,8 +2924,6 @@ const ensureDispensingBoothDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3135,8 +2945,6 @@ const ensureCleaningAndDisinfectantDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3158,8 +2966,6 @@ const ensureVerficationRecordDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3181,8 +2987,6 @@ const ensureDailyCalibrationDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3204,8 +3008,6 @@ const ensureBalanceUsesRecordDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3218,7 +3020,7 @@ const ensureBalanceUsesRecordDoneByIdColumn = async () => {
 const ensureMicroBiallimiDoneByIdColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "microbiallimitrecords"; // real table name of TempratureProcessRecord
+    const tableName = "MicrobialLimitRecords"; // real table name of TempratureProcessRecord
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -3227,8 +3029,6 @@ const ensureMicroBiallimiDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3241,7 +3041,7 @@ const ensureMicroBiallimiDoneByIdColumn = async () => {
 const ensureAutoClaveDoneByIdColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "autoclavesterelizationrecords"; // real table name of TempratureProcessRecord
+    const tableName = "AutoclaveSterelizationRecords"; // real table name of TempratureProcessRecord
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -3250,8 +3050,6 @@ const ensureAutoClaveDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3264,7 +3062,7 @@ const ensureAutoClaveDoneByIdColumn = async () => {
 const ensureBreakDownDoneByIdColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "breakdownmaintenancerecords"; // real table name of TempratureProcessRecord
+    const tableName = "BreakdownMaintenanceRecords"; // real table name of TempratureProcessRecord
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -3273,8 +3071,6 @@ const ensureBreakDownDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3287,7 +3083,7 @@ const ensureBreakDownDoneByIdColumn = async () => {
 const ensureReturnFinishedDoneByIdColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "returnedfinishedrecords"; // real table name of TempratureProcessRecord
+    const tableName = "ReturnedFinishedRecords"; // real table name of TempratureProcessRecord
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -3296,8 +3092,6 @@ const ensureReturnFinishedDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3310,7 +3104,7 @@ const ensureReturnFinishedDoneByIdColumn = async () => {
 const ensureDrainCleaningDoneByIdColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "draincleaningrecords"; // real table name of TempratureProcessRecord
+    const tableName = "DrainCleaningRecords"; // real table name of TempratureProcessRecord
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
@@ -3319,8 +3113,6 @@ const ensureDrainCleaningDoneByIdColumn = async () => {
         type: DataTypes.INTEGER, // match User.user_id type
         allowNull: true,
       });
-
-      
     } else {
       console.log(`done_by_id already exists in ${tableName}`);
     }
@@ -3356,26 +3148,26 @@ const ensureTempratureDoneByIdColumn = async () => {
 const ensureAreaFoggingProvisionColumns = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "areafoggingforms";
+    const tableName = "areaFoggingForms";
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
     const columns = [
-    {
-      name:"provision_justification",
-      definition:{
-        type:DataTypes.TEXT,
-        allowNull:true,
-      }
-    },
-    {
-      name:"is_provision_locked",
-      definition:{
-        type:DataTypes.BOOLEAN,
-        allowNull:false,
-        defaultValue: false,
-      }
-    }
+      {
+        name: "provision_justification",
+        definition: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+      },
+      {
+        name: "is_provision_locked",
+        definition: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+      },
     ];
 
     for (const column of columns) {
@@ -3383,19 +3175,14 @@ const ensureAreaFoggingProvisionColumns = async () => {
         await queryInterface.addColumn(
           tableName,
           column.name,
-          column.definition
+          column.definition,
         );
 
-        console.log(
-          `Added ${column.name} column to ${tableName}`
-        );
+        console.log(`Added ${column.name} column to ${tableName}`);
       }
     }
   } catch (error) {
-    console.error(
-      "DailyVerification revision migration error:",
-      error.message
-    );
+    console.error("DailyVerification revision migration error:", error.message);
 
     throw error;
   }
@@ -3463,10 +3250,10 @@ const startServer = async () => {
     await ensureDailyCalibrationRecordColumns();
     await ensureCleaningAndDisinfectantColumns();
     await initWorkflowTransitions();
-    await inituserRolesSync()
+    await inituserRolesSync();
     await ensureAreaFoggingRevisionColumns();
     await ensureEquipmentUsageRevisionColumns();
-    await ensureInstrumentUsageFormRevisionColumns(); 
+    await ensureInstrumentUsageFormRevisionColumns();
     await ensureDifferentialPressureRevisionColumns();
     await ensureTempratureProcessFormsRevisionColumns();
     await ensureAreaCleaningFormsRevisionColumns();
@@ -3517,9 +3304,7 @@ const startServer = async () => {
     await ensureCheckedAtColumns();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
-      console.log(
-        "Server is running at port: " + config.development.PORT
-      );
+      console.log("Server is running at port: " + config.development.PORT);
     });
   } catch (error) {
     console.error("Server Connection failed:", error);
