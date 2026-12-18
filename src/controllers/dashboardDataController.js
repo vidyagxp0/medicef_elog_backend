@@ -137,6 +137,40 @@ const buildFilters = (query, config) => {
   return where;
 };
 
+const buildFilters2 = (query) => {
+  const where = {};
+
+  let filters = {};
+
+  if (query.filters) {
+    try {
+      filters =
+        typeof query.filters === "string"
+          ? JSON.parse(query.filters)
+          : query.filters;
+    } catch (err) {
+      console.error("Invalid filters JSON:", err);
+    }
+  }
+
+  const fromDateVal =
+    query.fromDate || filters.fromDate || filters.date?.from;
+
+  const toDateVal =
+    query.toDate || filters.toDate || filters.date?.to;
+
+  if (fromDateVal && toDateVal) {
+    where.createdAt = {
+      [Op.between]: [
+        new Date(`${fromDateVal}T00:00:00.000`),
+        new Date(`${toDateVal}T23:59:59.999`),
+      ],
+    };
+  }
+
+  return where;
+};
+
 exports.GetAllElogs = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -589,6 +623,9 @@ exports.GetEffectiveElogsById = async (req, res) => {
     }
 
     const { form, record, approverAlias } = registry;
+    const filters = buildFilters2(req.query);
+
+    console.log("Applied Filters:", filters);
 
     const elogData = await form.findAll({
       where: {
@@ -640,7 +677,10 @@ exports.GetEffectiveElogsById = async (req, res) => {
       const offset = (currentPage - 1) * limitNum;
 
       records = await record.findAll({
-        where: { form_id },
+        
+        where: {
+          ...filters
+          ,form_id },
         order: [[orderCol, sortDir]],
         limit: limitNum,
         offset,
