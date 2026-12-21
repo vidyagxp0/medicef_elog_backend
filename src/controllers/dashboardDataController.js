@@ -159,6 +159,12 @@ const buildFilters2 = (query) => {
   const toDateVal =
     query.toDate || filters.toDate || filters.date?.to;
 
+  const uni=
+     query.uni || filters?.uni  
+
+  const done_by=
+     query.done_by || filters?.done_by    
+
   if (fromDateVal && toDateVal) {
     where.createdAt = {
       [Op.between]: [
@@ -167,8 +173,18 @@ const buildFilters2 = (query) => {
       ],
     };
   }
+  
+  if(uni){
+        where.unique_id = {
+    [Op.like]: `%${uni}%`,
+  }};
 
-  return where;
+//   if(done_by){
+//     where.done_by = {
+//       [Op.like]: `%${done_by}%`,
+//     }}
+    
+//   return where;
 };
 
 exports.GetAllElogs = async (req, res) => {
@@ -625,8 +641,6 @@ exports.GetEffectiveElogsById = async (req, res) => {
     const { form, record, approverAlias } = registry;
     const filters = buildFilters2(req.query);
 
-    console.log("Applied Filters:", filters);
-
     const elogData = await form.findAll({
       where: {
         form_id,
@@ -652,8 +666,13 @@ exports.GetEffectiveElogsById = async (req, res) => {
       String(sortOrder || "ASC").toUpperCase() === "DESC" ? "DESC" : "ASC";
 
     const returnAll = String(all).toLowerCase() === "true";
-    const totalRecords = await record.count({ where: { form_id } });
-
+    const totalRecords = await record.count({
+      where: {
+        ...filters,
+        form_id,
+      },
+    });
+    // console.log("Total",totalRecords);
     let limitNum;
     let totalPages;
     let currentPage;
