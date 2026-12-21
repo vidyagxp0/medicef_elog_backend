@@ -184,7 +184,7 @@ const buildFilters2 = (query) => {
 //       [Op.like]: `%${done_by}%`,
 //     }}
     
-//   return where;
+  return where;
 };
 
 exports.GetAllElogs = async (req, res) => {
