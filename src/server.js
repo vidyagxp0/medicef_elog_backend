@@ -8,6 +8,7 @@ const path = require("path");
 const helmet = require("helmet");
 
 const { sequelize, connectToDB } = require("./config/db");
+const { DataTypes } = require("sequelize");
 const initWorkflowTransitions = require("./models/script/initWorkflowTransitions");
 const inituserRolesSync = require("./models/script/userRolesSync");
 
@@ -126,6 +127,44 @@ app.use("/workflow", workFLow);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
+const ensureDifferentialPressureCheckedAtColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DifferentialPressureRecords";
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription.checked_at) {
+      await queryInterface.addColumn(tableName, "checked_at", {
+        type: DataTypes.DATE,
+        allowNull: true,
+      });
+      console.log(`Added checked_at column to ${tableName}`);
+    }
+  } catch (error) {
+    console.error("DifferentialPressure checked_at migration error:", error.message);
+    throw error;
+  }
+};
+
+const ensureTemperatureCheckedAtColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "TempratureRecords";
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription.checked_at) {
+      await queryInterface.addColumn(tableName, "checked_at", {
+        type: DataTypes.DATE,
+        allowNull: true,
+      });
+      console.log(`Added checked_at column to ${tableName}`);
+    }
+  } catch (error) {
+    console.error("Temperature checked_at migration error:", error.message);
+    throw error;
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -134,6 +173,8 @@ const startServer = async () => {
     await sequelize.sync({ alter: false });
     console.log("Tables synchronized");
 
+    await ensureDifferentialPressureCheckedAtColumn();
+    await ensureTemperatureCheckedAtColumn();
     await initWorkflowTransitions();
     await inituserRolesSync();
 

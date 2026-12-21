@@ -805,6 +805,7 @@ if (isRevision) {
       checked_by: record?.checked_by,
       reviewed_by: record?.reviewed_by,
       approved_by: record?.approved_by,
+      checked_at: record?.checked_at,
     };
 
     if (record.record_id) {
@@ -865,6 +866,7 @@ if (isRevision) {
         checked_by: record?.checked_by,
         reviewed_by: record?.reviewed_by,
         approved_by: record?.approved_by,
+        checked_at: record?.checked_at,
         done_by_id: req.user.userId 
       };
 

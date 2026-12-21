@@ -795,6 +795,7 @@ pushEffectiveAudit(
             done_by: record.done_by,
             reviewed_by: record?.reviewed_by,
             approved_by: record?.approved_by,
+            checked_at: record?.checked_at,
           };
 
   // Step 3: Compare old and new values
@@ -836,6 +837,7 @@ pushEffectiveAudit(
                 done_by: record.done_by,
                 reviewed_by: record?.reviewed_by,
                 approved_by: record?.approved_by,
+                checked_at: record?.checked_at,
               },
               {
                 where: {
@@ -862,6 +864,7 @@ pushEffectiveAudit(
             done_by: record?.done_by,
             reviewed_by: record?.reviewed_by,
             approved_by: record?.approved_by,
+            checked_at: record?.checked_at,
             done_by_id: req.user.userId, 
           };
 

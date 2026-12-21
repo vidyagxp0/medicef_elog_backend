@@ -60,6 +60,10 @@ const TempraturePressureRecord = sequelize.define(
     approved_by: {
       type: DataTypes.STRING,
     },
+    checked_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   }
 );
 

@@ -52,6 +52,10 @@ const DifferentialPressureRecord = sequelize.define(
     approved_by: {
       type: DataTypes.STRING,
     },
+    checked_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     // supporting_docs: {
     //   type: DataTypes.STRING,
     // },
