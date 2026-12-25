@@ -737,6 +737,7 @@ exports.EditMicrobialLimit = async (req, res) => {
         checked_by: record?.checked_by,
         reviewed_by: record?.reviewed_by,
         remarks: record?.remarks,
+        burkhol_cepacia:record?.burkhol_cepacia,
       };
 
   // Compare old and new values
@@ -787,6 +788,7 @@ exports.EditMicrobialLimit = async (req, res) => {
             bile_tolerant: record?.bile_tolerant,
             checked_by: record?.checked_by,
             reviewed_by: record?.reviewed_by,
+            burkhol_cepacia:record?.burkhol_cepacia, 
             remarks: record?.remarks,
           },
           {
@@ -828,6 +830,7 @@ exports.EditMicrobialLimit = async (req, res) => {
           checked_by: record?.checked_by,
           reviewed_by: record?.reviewed_by,
           remarks: record?.remarks,
+          burkhol_cepacia:record?.burkhol_cepacia,
           done_by_id: req.user.userId
         };
 

@@ -165,6 +165,27 @@ const ensureTemperatureCheckedAtColumn = async () => {
   }
 };
 
+const ensureBurkholCepaciaColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "MicrobiallimitRecords"; // Add table name later
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription.burkhol_cepacia) {
+      await queryInterface.addColumn(tableName, "burkhol_cepacia", {
+        type: DataTypes.STRING,
+        allowNull: true,
+      });
+
+      console.log(`Added burkhol_cepacia column to ${tableName}`);
+    }
+  } catch (error) {
+    console.error("Burkhol cepacia column migration error:", error.message);
+    throw error;
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -177,7 +198,8 @@ const startServer = async () => {
     await ensureTemperatureCheckedAtColumn();
     await initWorkflowTransitions();
     await inituserRolesSync();
-
+    await ensureBurkholCepaciaColumn();
+    
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log("Server is running at port: " + config.development.PORT);
     });

@@ -126,6 +126,9 @@ const MicrobialLimitRecord = sequelize.define(
     remarks: {
       type: DataTypes.STRING,
     },
+    burkhol_cepacia: {
+       type: DataTypes.STRING,
+     },
   }
 );
 
