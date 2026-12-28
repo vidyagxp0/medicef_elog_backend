@@ -21,6 +21,34 @@ const UserSession = sequelize.define("UserSession", {
     type: DataTypes.BOOLEAN,
     defaultValue: true,
   },
+  last_activity_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  expires_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  logout_reason: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  ip_address: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  user_agent: {
+    type: DataTypes.STRING(512),
+    allowNull: true,
+  },
+  token_jti: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  close_requested_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 });
 
 UserSession.belongsTo(User, {

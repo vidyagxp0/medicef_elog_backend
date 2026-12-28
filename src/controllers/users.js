@@ -12,6 +12,14 @@ const { sequelize } = require("../config/db");
 const { getFileUrl } = require("../middlewares/authentication");
 const { Op } = require("sequelize");
 const UserSession = require("../models/UserSession");
+const {
+  IDLE_TIMEOUT_MS,
+  SESSION_JWT_EXPIRES_IN,
+  getClientMeta,
+  closeSession,
+  findActiveSessionsForUser,
+  terminateActiveSessionsForUser,
+} = require("../utils/sessionManager");
 const UserPasswordHistory = require("../models/UserPasswordHistory");
 const {
   validatePasswordPolicy,
@@ -730,7 +738,7 @@ exports.Userlogin = async (req, res) => {
   const transaction = await sequelize.transaction();
 
   try {
-    const { loginInput, password } = req.body;
+    const { loginInput, password, force_terminate_previous = false } = req.body;
 
     if (typeof loginInput !== "string" || !loginInput.trim()) {
       await transaction.rollback();
@@ -1042,15 +1050,54 @@ exports.Userlogin = async (req, res) => {
         counterReset: true,
       });
 
-      const session = await UserSession.create({
-        user_id: user.user_id,
-        login_time: new Date(),
-      }, { transaction });
+      const { ipAddress, userAgent } = getClientMeta(req);
+      const activeSessions = await findActiveSessionsForUser(user.user_id, transaction);
+      if (activeSessions.length > 0 && !force_terminate_previous) {
+        await transaction.commit();
+        return res.status(409).json({
+          success: false,
+          code: "ACTIVE_SESSION_EXISTS",
+          message:
+            "Already logged in on another device. Terminate previous session and continue?",
+          active_sessions: activeSessions.map((s) => ({
+            session_id: s.id,
+            ip_address: s.ip_address || "Unknown IP",
+            user_agent: s.user_agent || "Unknown device",
+            login_time: s.login_time,
+            last_activity_at: s.last_activity_at || s.login_time,
+          })),
+        });
+      }
+
+      if (activeSessions.length > 0 && force_terminate_previous) {
+        await terminateActiveSessionsForUser(
+          user.user_id,
+          "NEW_LOGIN_TERMINATED",
+          transaction
+        );
+      }
+
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + IDLE_TIMEOUT_MS);
+      const tokenJti = crypto.randomUUID();
+      const session = await UserSession.create(
+        {
+          user_id: user.user_id,
+          login_time: now,
+          last_activity_at: now,
+          expires_at: expiresAt,
+          ip_address: ipAddress,
+          user_agent: userAgent,
+          token_jti: tokenJti,
+          isActive: true,
+        },
+        { transaction }
+      );
 
       const token = jwt.sign(
-        { userId: user.user_id },
+        { userId: user.user_id, sessionId: session.id, jti: tokenJti },
         config.development.JWT_SECRET,
-        { expiresIn: "24h" },
+        { expiresIn: SESSION_JWT_EXPIRES_IN },
       );
 
       await transaction.commit();
@@ -1069,6 +1116,8 @@ exports.Userlogin = async (req, res) => {
           password_expired: true,
         },
         session_id: session.id,
+        session_expires_at: expiresAt,
+        idle_timeout_ms: IDLE_TIMEOUT_MS,
       });
     }
 
@@ -1098,15 +1147,54 @@ exports.Userlogin = async (req, res) => {
       counterReset: true,
     });
 
-    const session = await UserSession.create({
-      user_id: user.user_id,
-      login_time: new Date(),
-    }, { transaction });
+    const { ipAddress, userAgent } = getClientMeta(req);
+    const activeSessions = await findActiveSessionsForUser(user.user_id, transaction);
+    if (activeSessions.length > 0 && !force_terminate_previous) {
+      await transaction.commit();
+      return res.status(409).json({
+        success: false,
+        code: "ACTIVE_SESSION_EXISTS",
+        message:
+          "Already logged in on another device. Terminate previous session and continue?",
+        active_sessions: activeSessions.map((s) => ({
+          session_id: s.id,
+          ip_address: s.ip_address || "Unknown IP",
+          user_agent: s.user_agent || "Unknown device",
+          login_time: s.login_time,
+          last_activity_at: s.last_activity_at || s.login_time,
+        })),
+      });
+    }
+
+    if (activeSessions.length > 0 && force_terminate_previous) {
+      await terminateActiveSessionsForUser(
+        user.user_id,
+        "NEW_LOGIN_TERMINATED",
+        transaction
+      );
+    }
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + IDLE_TIMEOUT_MS);
+    const tokenJti = crypto.randomUUID();
+    const session = await UserSession.create(
+      {
+        user_id: user.user_id,
+        login_time: now,
+        last_activity_at: now,
+        expires_at: expiresAt,
+        ip_address: ipAddress,
+        user_agent: userAgent,
+        token_jti: tokenJti,
+        isActive: true,
+      },
+      { transaction }
+    );
 
     const token = jwt.sign(
-      { userId: user.user_id },
+      { userId: user.user_id, sessionId: session.id, jti: tokenJti },
       config.development.JWT_SECRET,
-      { expiresIn: "24h" },
+      { expiresIn: SESSION_JWT_EXPIRES_IN },
     );
 
     const { password: _password, ...userWithoutPassword } = user;
@@ -1120,6 +1208,8 @@ exports.Userlogin = async (req, res) => {
       token,
       user: userWithoutPassword,
       session_id: session.id,
+      session_expires_at: expiresAt,
+      idle_timeout_ms: IDLE_TIMEOUT_MS,
     });
   } catch (error) {
     await transaction.rollback();
@@ -1135,39 +1225,24 @@ exports.Userlogin = async (req, res) => {
 
 exports.Userlogout = async (req, res) => {
   try {
-    const { session_id } = req.body;
-
-    const session = await UserSession.findByPk(session_id);
+    const sessionId = req.body?.session_id || req.user?.sessionId;
+    const session = sessionId ? await UserSession.findByPk(sessionId) : null;
 
     if (!session || session.logout_time) {
-      return res.status(400).json({ message: "Invalid session" });
+      return res.status(200).json({ message: "Session already closed" });
     }
 
-    function formatDuration(seconds) {
-      if (seconds < 60) {
-        return `${seconds.toFixed(0)} sec`;
-      } else {
-        const minutes = seconds / 60;
-
-        if (minutes < 60) {
-          return `${minutes.toFixed(2)} min`;
-        } else {
-          const hours = minutes / 60;
-          return `${hours.toFixed(2)} hr`;
-        }
-      }
+    if (
+      req.user?.userId &&
+      Number(session.user_id) !== Number(req.user.userId)
+    ) {
+      return res.status(403).json({ message: "Unauthorized session logout" });
     }
 
     const logoutTime = new Date();
     const loginTime = new Date(session.login_time);
-
-    const duration = Math.floor((logoutTime - loginTime) / 1000);
-    const formatedDuration = formatDuration(duration);
-    await session.update({
-      logout_time: logoutTime,
-      duration: formatedDuration,
-      isActive: false,
-    });
+    const duration = Math.max(0, Math.floor((logoutTime - loginTime) / 1000));
+    await closeSession(session, "MANUAL_LOGOUT", logoutTime);
 
     res.json({
       message: "Logout successful",
@@ -1175,6 +1250,96 @@ exports.Userlogout = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+};
+
+exports.sessionHeartbeat = async (req, res) => {
+  try {
+    const session =
+      req.sessionRecord ||
+      (req.user?.sessionId
+        ? await UserSession.findByPk(req.user.sessionId)
+        : null);
+
+    if (!session || !session.isActive || session.logout_time) {
+      return res.status(401).json({
+        success: false,
+        code: "SESSION_TERMINATED",
+        message: "Your session is no longer active.",
+      });
+    }
+
+    const now = new Date();
+    const isActive = req.body?.isActive === true;
+
+    if (isActive) {
+      const nextExpiresAt = new Date(now.getTime() + IDLE_TIMEOUT_MS);
+      await session.update({
+        last_activity_at: now,
+        expires_at: nextExpiresAt,
+        close_requested_at: null,
+      });
+      return res.status(200).json({
+        success: true,
+        expires_at: nextExpiresAt,
+        idle_timeout_ms: IDLE_TIMEOUT_MS,
+      });
+    }
+
+    // Passive heartbeat: cancel any F5 close grace marker, do NOT extend idle timeout
+    if (session.close_requested_at) {
+      await session.update({ close_requested_at: null });
+    }
+
+    return res.status(200).json({
+      success: true,
+      expires_at: session.expires_at,
+      idle_timeout_ms: IDLE_TIMEOUT_MS,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Heartbeat failed",
+    });
+  }
+};
+
+exports.sessionBeaconClose = async (req, res) => {
+  try {
+    const { token, session_id } = req.body || {};
+    if (!token) {
+      return res.status(204).end();
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, config.development.JWT_SECRET);
+    } catch {
+      return res.status(204).end();
+    }
+
+    const targetSessionId = decoded?.sessionId || session_id;
+    if (!targetSessionId) {
+      return res.status(204).end();
+    }
+
+    const session = await UserSession.findByPk(targetSessionId);
+    if (
+      session &&
+      session.isActive &&
+      !session.logout_time &&
+      Number(session.user_id) === Number(decoded.userId) &&
+      (!session.token_jti ||
+        !decoded.jti ||
+        String(session.token_jti) === String(decoded.jti))
+    ) {
+      await session.update({ close_requested_at: new Date() });
+      console.log(`[SessionBeacon] Close requested for session ${session.id} (user ${session.user_id})`);
+    }
+
+    return res.status(204).end();
+  } catch {
+    return res.status(204).end();
   }
 };
 

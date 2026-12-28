@@ -3,7 +3,7 @@ const ahuOperationRecord = require("../models/ahuOperationRecord");
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
 const UserRole = require("../models/userRoles");
-const { Op, ValidationError } = require("sequelize");
+const { Op, ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const ahuOperationAuditTrail = require("../models/ahuOperationAuditTrail");
@@ -13,7 +13,9 @@ const fs = require("fs");
 const path = require("path");
 const { v4: uuidv4 } = require("uuid");
 const Process = require("../models/processes");
-const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const { checkDuplicateByUniqueId } = require("../utils/preventDuplicateRecord");
+
 
 const getUserById = async (user_id) => {
   const user = await User.findOne({ where: { user_id, isActive: true } });
@@ -461,6 +463,7 @@ exports.EditAHU = async (req, res) => {
     const form = await ahuOperationForm.findOne({
       where: { form_id: form_id },
       transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!form) {
@@ -637,6 +640,7 @@ exports.EditAHU = async (req, res) => {
 
       if (Array.isArray(AhuOperationRecords) && AhuOperationRecords.length > 0) {
 
+        const seenNewUniqueIds = new Set();
         for (const record of AhuOperationRecords) {
 
          if (record.record_id) {
@@ -740,6 +744,31 @@ exports.EditAHU = async (req, res) => {
         //   { transaction }
         // );
 
+                  const incomingUniqueId = String(newRecordData?.unique_id ?? "").trim();
+         if (incomingUniqueId && seenNewUniqueIds.has(incomingUniqueId)) {
+           continue;
+         }
+         const dupCheck = await checkDuplicateByUniqueId({
+           Model: ahuOperationRecord,
+           form_id: form_id,
+           unique_id: incomingUniqueId,
+           newRecordData: newRecordData,
+           transaction,
+         });
+         if (dupCheck.action === "bad_request") {
+           await transaction.rollback();
+           return res.status(400).json({ error: true, message: dupCheck.message });
+         }
+         if (dupCheck.action === "skip") {
+           seenNewUniqueIds.add(dupCheck.unique_id);
+           continue;
+         }
+         if (dupCheck.action === "conflict") {
+           await transaction.rollback();
+           return res.status(409).json({ error: true, message: dupCheck.message });
+         }
+         seenNewUniqueIds.add(dupCheck.unique_id);
+         newRecordData.unique_id = dupCheck.unique_id;
          const createdRecord = await ahuOperationRecord.create(
             { ...newRecordData, done_by_id: req.user.userId },
             { transaction }
@@ -788,6 +817,13 @@ exports.EditAHU = async (req, res) => {
   } catch (error) {
     await transaction.rollback();
 
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
     let errorMessage = "Error during updating elog";
     if (error instanceof ValidationError) {
       errorMessage = error.errors.map((e) => e.message).join(", ");

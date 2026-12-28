@@ -2,7 +2,13 @@ const jwt = require("jsonwebtoken");
 const config = require("../config/config.json");
 const User = require("../models/users");
 const UserRole = require("../models/userRoles");
+const UserSession = require("../models/UserSession");
 const { isPasswordExpired, isUserActive } = require("../utils/passwordPolicy");
+const {
+  IDLE_TIMEOUT_MS,
+  ACTIVITY_UPDATE_THROTTLE_MS,
+  closeSession,
+} = require("../utils/sessionManager");
 
 function checkAdminJwtToken(req, res, next) {
   const token = req.headers.authorization?.split(" ")[1];
@@ -52,6 +58,77 @@ async function enforceUserAccessPolicy(req, res, next) {
         code: "UNAUTHORIZED",
         message: "User not found",
       });
+    }
+
+    // Validate server-side session (single active session + inactivity expiry)
+    if (req.user.sessionId) {
+      const session = await UserSession.findByPk(req.user.sessionId);
+      const reqPath = (req.path || req.originalUrl || "").toLowerCase();
+      const isHeartbeat = reqPath.includes("/session-heartbeat");
+      const isLogout = reqPath.includes("/user-logout");
+
+      const sessionMismatch =
+        !session ||
+        Number(session.user_id) !== Number(req.user.userId) ||
+        (session.token_jti &&
+          req.user.jti &&
+          String(session.token_jti) !== String(req.user.jti));
+
+      if (sessionMismatch) {
+        return res.status(401).json({
+          success: false,
+          code: "SESSION_TERMINATED",
+          message: "Your session is no longer valid. Please log in again.",
+        });
+      }
+
+      if (!session.isActive || session.logout_time) {
+        const isExpiredReason =
+          session.logout_reason === "IDLE_TIMEOUT" ||
+          session.logout_reason === "BROWSER_CLOSED";
+        return res.status(401).json({
+          success: false,
+          code: isExpiredReason ? "SESSION_EXPIRED" : "SESSION_TERMINATED",
+          reason: session.logout_reason || "NEW_LOGIN_TERMINATED",
+          message: isExpiredReason
+            ? "Your session expired due to inactivity. Please log in again."
+            : "Your session was terminated because your account logged in from another device.",
+        });
+      }
+
+      const now = new Date();
+      if (session.expires_at && now > new Date(session.expires_at)) {
+        await closeSession(
+          session,
+          "IDLE_TIMEOUT",
+          session.last_activity_at || session.expires_at || now
+        );
+        return res.status(401).json({
+          success: false,
+          code: "SESSION_EXPIRED",
+          reason: "IDLE_TIMEOUT",
+          message: "Your session expired due to inactivity. Please log in again.",
+        });
+      }
+
+      req.sessionRecord = session;
+
+      // Throttled sliding activity update (skip for heartbeat/logout so heartbeat controls idle state)
+      if (!isHeartbeat && !isLogout) {
+        const lastActivityMs = session.last_activity_at
+          ? new Date(session.last_activity_at).getTime()
+          : 0;
+        if (
+          now.getTime() - lastActivityMs >= ACTIVITY_UPDATE_THROTTLE_MS ||
+          session.close_requested_at
+        ) {
+          await session.update({
+            last_activity_at: now,
+            expires_at: new Date(now.getTime() + IDLE_TIMEOUT_MS),
+            close_requested_at: null,
+          });
+        }
+      }
     }
 
     if (!isUserActive(user)) {

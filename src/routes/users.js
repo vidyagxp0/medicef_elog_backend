@@ -58,6 +58,8 @@ router.get("/get-all-rolegroups", User.getAllRoleGroups);
 router.get("/get-all-effective-role", User.getAllEffectiveRoleGroups);
 router.post("/user-login", User.Userlogin);
 router.post("/user-logout",Auth.checkUserJwtToken, User.Userlogout);
+router.post("/session-heartbeat", Auth.checkUserJwtToken, User.sessionHeartbeat);
+router.post("/session-beacon-close", User.sessionBeaconClose);
 router.get("/login-activity",Auth.checkAdminJwtToken, User.getLoginActivity);
 router.get(
   "/login-activity/report",

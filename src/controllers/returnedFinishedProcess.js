@@ -1,6 +1,6 @@
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
-const { ValidationError } = require("sequelize");
+const { ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const puppeteer = require("puppeteer");
@@ -13,7 +13,9 @@ const ReturnedFinishedRecord = require("../models/returnedFinishedRecord");
 const ReturnedFinishedAuditTrail = require("../models/returnedFinishedAuditTrail");
 const Process = require("../models/processes");
 const { Op, fn, col, where, literal } = require("sequelize");
-const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const { checkDuplicateByUniqueId } = require("../utils/preventDuplicateRecord");
+
 
 const getUserById = async (user_id) => {
   const user = await User.findOne({ where: { user_id, isActive: true } });
@@ -498,6 +500,7 @@ exports.EditReturnedFinished = async (req, res) => {
     const form = await ReturnedFinishedForm.findOne({
       where: { form_id: form_id },
       transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!form) {
@@ -688,6 +691,7 @@ const isEmptyAuditValue = (value) => {
           Array.isArray(ReturnedFinishedRecords) &&
           ReturnedFinishedRecords.length > 0
         ) {
+          const seenNewUniqueIds = new Set();
           for (const record of ReturnedFinishedRecords) {
           if (record.record_id) {
       // UPDATE existing row
@@ -803,6 +807,31 @@ const isEmptyAuditValue = (value) => {
   //   { transaction },
   // );
 
+        const incomingUniqueId = String(newRecordData?.unique_id ?? "").trim();
+    if (incomingUniqueId && seenNewUniqueIds.has(incomingUniqueId)) {
+      continue;
+    }
+    const dupCheck = await checkDuplicateByUniqueId({
+      Model: ReturnedFinishedRecord,
+      form_id: form_id,
+      unique_id: incomingUniqueId,
+      newRecordData: newRecordData,
+      transaction,
+    });
+    if (dupCheck.action === "bad_request") {
+      await transaction.rollback();
+      return res.status(400).json({ error: true, message: dupCheck.message });
+    }
+    if (dupCheck.action === "skip") {
+      seenNewUniqueIds.add(dupCheck.unique_id);
+      continue;
+    }
+    if (dupCheck.action === "conflict") {
+      await transaction.rollback();
+      return res.status(409).json({ error: true, message: dupCheck.message });
+    }
+    seenNewUniqueIds.add(dupCheck.unique_id);
+    newRecordData.unique_id = dupCheck.unique_id;
     const createdRecord = await ReturnedFinishedRecord.create(
       { ...newRecordData, done_by_id: req.user.userId },
       { transaction }
@@ -846,6 +875,13 @@ const isEmptyAuditValue = (value) => {
     catch (error) {
     await transaction.rollback();
 
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
     let errorMessage = "Error during updating elog";
     if (error instanceof ValidationError) {
       errorMessage = error.errors.map((e) => e.message).join(", ");

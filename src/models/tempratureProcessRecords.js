@@ -43,9 +43,6 @@ const TempraturePressureRecord = sequelize.define(
     },
     humidity_record: {
       type: DataTypes.STRING,
-    }, 
-    done_by: {
-      type: DataTypes.STRING,
     },
     done_by_id: {
     type: DataTypes.INTEGER, // match your User.user_id type
@@ -64,8 +61,7 @@ const TempraturePressureRecord = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
-  }
-);
+  });
 
 TempraturePressureRecord.belongsTo(TempratureProcessForm, { foreignKey: 'form_id' });
 TempratureProcessForm.hasMany(TempraturePressureRecord, { foreignKey: 'form_id' });

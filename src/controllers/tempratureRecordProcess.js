@@ -3,7 +3,7 @@ const TempratureProcessRecord = require("../models/tempratureProcessRecords");
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
 const UserRole = require("../models/userRoles");
-const { Op, ValidationError } = require("sequelize");
+const { Op, ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const TemperatureRecordAuditTrail = require("../models/temperatureRecordsAuditTrail");
@@ -488,10 +488,11 @@ exports.EditTempratureRecord = async (req, res) => {
     });
     // }
 
-    // Find the form by ID
+    // Find the form by ID and lock row to serialize concurrent updates
     const form = await TempratureProcessForm.findOne({
       where: { form_id: form_id },
       transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!form) {
@@ -766,6 +767,7 @@ pushEffectiveAudit(
 // Update / Create Temperature Records (NO DELETE)
 
         if (Array.isArray(TempratureRecords) && TempratureRecords.length > 0) {
+          const seenNewUniqueIds = new Set();
 
           for (const record of TempratureRecords) {
 
@@ -850,11 +852,54 @@ pushEffectiveAudit(
 
           } 
        else {
-  // CREATE only new row
+          // CREATE only new row (with duplicate / retry protection)
+          const incomingUniqueId = String(record?.unique_id ?? "").trim();
+
+          if (!incomingUniqueId) {
+            await transaction.rollback();
+            return res.status(400).json({
+              error: true,
+              message: "Record unique_id is required for new entries.",
+            });
+          }
+
+          if (seenNewUniqueIds.has(incomingUniqueId)) {
+            continue;
+          }
+          seenNewUniqueIds.add(incomingUniqueId);
+
+          const existingByUniqueId = await TempratureProcessRecord.findOne({
+            where: {
+              form_id: form_id,
+              unique_id: incomingUniqueId,
+            },
+            transaction,
+          });
+
+          if (existingByUniqueId) {
+            const normalizeStr = (v) => String(v ?? "").trim();
+            const isExactDuplicate =
+              normalizeStr(existingByUniqueId.date) === normalizeStr(record?.date) &&
+              normalizeStr(existingByUniqueId.time) === normalizeStr(record?.time) &&
+              normalizeStr(existingByUniqueId.min_temprature_record) === normalizeStr(record?.min_temprature_record) &&
+              normalizeStr(existingByUniqueId.max_temprature_record) === normalizeStr(record?.max_temprature_record) &&
+              normalizeStr(existingByUniqueId.humidity_record) === normalizeStr(record?.humidity_record);
+
+            if (isExactDuplicate) {
+              // Idempotent skip for duplicate submit / retry
+              continue;
+            }
+
+            await transaction.rollback();
+            return res.status(409).json({
+              error: true,
+              message: `Duplicate Unique ID (${incomingUniqueId}) already exists with different data. Please refresh and try again.`,
+            });
+          }
 
           const newRecordData = {
             form_id: form_id,
-            unique_id: record?.unique_id,
+            unique_id: incomingUniqueId,
             time: record?.time,
             date: record?.date,
             min_temprature_record: record.min_temprature_record,
@@ -915,6 +960,13 @@ if (effectiveAuditEntries.length > 0) {
     });
   } catch (error) {
     await transaction.rollback();
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
 
     let errorMessage = "Error during updating elog";
     if (error instanceof ValidationError) {

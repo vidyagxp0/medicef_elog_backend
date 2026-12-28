@@ -1,7 +1,7 @@
 
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
-const { ValidationError } = require("sequelize");
+const { ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const puppeteer = require("puppeteer");
@@ -14,7 +14,9 @@ const BalanceUsesRecord = require("../models/balanceUsesRecord");
 const BalanceUsesAuditTrail = require("../models/balanceUsesAuditTrail");
 const EffectiveChangeAudit = require("../models/effectiveChangeAudit.js")
 const Process = require("../models/processes");
-const { Op, fn, col, where, literal } = require("sequelize");
+const { Op, fn, col, where, literal } = require("sequelize");
+const { checkDuplicateByUniqueId } = require("../utils/preventDuplicateRecord");
+
 
 const getUserById = async (user_id) => {
   const user = await User.findOne({ where: { user_id, isActive: true } });
@@ -517,6 +519,7 @@ console.log(req.body.process_id,"qwertyui")
     const form = await BalanceUsesForm.findOne({
       where: { form_id: form_id },
       transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!form) {
@@ -688,6 +691,7 @@ console.log(req.body.process_id,"qwertyui")
       Array.isArray(BalanceUsesRecords) &&
       BalanceUsesRecords.length > 0
     ) {
+      const seenNewUniqueIds = new Set();
       for (const record of BalanceUsesRecords) {
       if (record.record_id) {
   const existingRecord = await BalanceUsesRecord.findOne({
@@ -755,8 +759,7 @@ console.log(req.body.process_id,"qwertyui")
 }
   else {
   // Create a new Balance Uses record
-  const newRecord = await BalanceUsesRecord.create(
-    {
+  const newRecordData = {
       form_id: form_id,
     process_id: process_id,
       unique_id: record?.unique_id,
@@ -770,9 +773,33 @@ console.log(req.body.process_id,"qwertyui")
       reviewed_by: record?.reviewed_by,
       remarks: record?.remarks,
       done_by_id: req.user.userId
-    },
-    { transaction }
-  );
+    };
+  const incomingUniqueId = String(newRecordData?.unique_id ?? "").trim();
+  if (incomingUniqueId && seenNewUniqueIds.has(incomingUniqueId)) {
+    continue;
+  }
+  const dupCheck = await checkDuplicateByUniqueId({
+    Model: BalanceUsesRecord,
+    form_id: form_id,
+    unique_id: incomingUniqueId,
+    newRecordData,
+    transaction,
+  });
+  if (dupCheck.action === "bad_request") {
+    await transaction.rollback();
+    return res.status(400).json({ error: true, message: dupCheck.message });
+  }
+  if (dupCheck.action === "skip") {
+    seenNewUniqueIds.add(dupCheck.unique_id);
+    continue;
+  }
+  if (dupCheck.action === "conflict") {
+    await transaction.rollback();
+    return res.status(409).json({ error: true, message: dupCheck.message });
+  }
+  seenNewUniqueIds.add(dupCheck.unique_id);
+  newRecordData.unique_id = dupCheck.unique_id;
+  const newRecord = await BalanceUsesRecord.create(newRecordData, { transaction });
 
   
 
@@ -843,6 +870,13 @@ if (effectiveAuditEntries.length > 0) {
   } catch (error) {
     await transaction.rollback();
 
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
     let errorMessage = "Error during updating elog";
     if (error instanceof ValidationError) {
       errorMessage = error.errors.map((e) => e.message).join(", ");

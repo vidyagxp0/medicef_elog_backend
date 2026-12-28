@@ -1,6 +1,6 @@
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
-const { ValidationError } = require("sequelize");
+const { ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const puppeteer = require("puppeteer");
@@ -511,6 +511,7 @@ exports.EditBreakdownMaintenance = async (req, res) => {
     const form = await BreakdownMaintenanceForm.findOne({
       where: { form_id: form_id },
       transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!form) {
@@ -864,6 +865,13 @@ exports.EditBreakdownMaintenance = async (req, res) => {
   } catch (error) {
     await transaction.rollback();
 
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
     let errorMessage = "Error during updating elog";
     if (error instanceof ValidationError) {
       errorMessage = error.errors.map((e) => e.message).join(", ");

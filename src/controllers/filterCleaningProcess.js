@@ -1,6 +1,6 @@
 const { sequelize } = require("../config/db");
 const User = require("../models/users");
-const { ValidationError } = require("sequelize");
+const { ValidationError, UniqueConstraintError } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const puppeteer = require("puppeteer");
@@ -13,7 +13,9 @@ const filterCleaningRecord = require("../models/filterCleaningRecord");
 const filterCleaningAuditTrail = require("../models/filterCleaningAuditTrail");
 const Process = require("../models/processes");
 const { Op, fn, col, where, literal } = require("sequelize");
-const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const { checkDuplicateByUniqueId } = require("../utils/preventDuplicateRecord");
+
 
 
 const getUserById = async (user_id) => {
@@ -464,6 +466,7 @@ if (isRevision) {
       const form = await filterCleaningForm.findOne({
         where: { form_id: form_id },
         transaction,
+        lock: transaction.LOCK.UPDATE,
       });
 
       if (!form) {
@@ -644,6 +647,7 @@ if (isRevision) {
   // Update / Create Temperature Records (NO DELETE)
         if (Array.isArray(filterCleaningRecords) && filterCleaningRecords.length > 0) {
 
+          const seenNewUniqueIds = new Set();
           for (const record of filterCleaningRecords) {
 
            if (record.record_id) {
@@ -777,6 +781,31 @@ if (isRevision) {
           };
 
   // Create and capture record
+                    const incomingUniqueId = String(newRecordData?.unique_id ?? "").trim();
+          if (incomingUniqueId && seenNewUniqueIds.has(incomingUniqueId)) {
+            continue;
+          }
+          const dupCheck = await checkDuplicateByUniqueId({
+            Model: filterCleaningRecord,
+            form_id: form_id,
+            unique_id: incomingUniqueId,
+            newRecordData: newRecordData,
+            transaction,
+          });
+          if (dupCheck.action === "bad_request") {
+            await transaction.rollback();
+            return res.status(400).json({ error: true, message: dupCheck.message });
+          }
+          if (dupCheck.action === "skip") {
+            seenNewUniqueIds.add(dupCheck.unique_id);
+            continue;
+          }
+          if (dupCheck.action === "conflict") {
+            await transaction.rollback();
+            return res.status(409).json({ error: true, message: dupCheck.message });
+          }
+          seenNewUniqueIds.add(dupCheck.unique_id);
+          newRecordData.unique_id = dupCheck.unique_id;
           const createdRecord = await filterCleaningRecord.create(
             newRecordData,
             { transaction }
@@ -829,6 +858,13 @@ if (isRevision) {
     } catch (error) {
       await transaction.rollback();
 
+
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({
+        error: true,
+        message: "Duplicate record detected for this Unique ID. Please refresh and try again.",
+      });
+    }
       let errorMessage = "Error during updating elog";
       if (error instanceof ValidationError) {
         errorMessage = error.errors.map((e) => e.message).join(", ");

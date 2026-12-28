@@ -11,6 +11,7 @@ const { sequelize, connectToDB } = require("./config/db");
 const { DataTypes } = require("sequelize");
 const initWorkflowTransitions = require("./models/script/initWorkflowTransitions");
 const inituserRolesSync = require("./models/script/userRolesSync");
+const { startSessionReaper } = require("./utils/sessionManager");
 
 const config = require("./config/config.json");
 
@@ -165,6 +166,34 @@ const ensureTemperatureCheckedAtColumn = async () => {
   }
 };
 
+const ensureUserSessionColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "UserSessions";
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    const columns = [
+      ["last_activity_at", { type: DataTypes.DATE, allowNull: true }],
+      ["expires_at", { type: DataTypes.DATE, allowNull: true }],
+      ["logout_reason", { type: DataTypes.STRING, allowNull: true }],
+      ["ip_address", { type: DataTypes.STRING, allowNull: true }],
+      ["user_agent", { type: DataTypes.STRING(512), allowNull: true }],
+      ["token_jti", { type: DataTypes.STRING, allowNull: true }],
+      ["close_requested_at", { type: DataTypes.DATE, allowNull: true }],
+    ];
+
+    for (const [colName, colDef] of columns) {
+      if (!tableDescription[colName]) {
+        await queryInterface.addColumn(tableName, colName, colDef);
+        console.log(`Added ${colName} column to ${tableName}`);
+      }
+    }
+  } catch (error) {
+    console.error("UserSessions migration error:", error.message);
+    throw error;
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -175,11 +204,13 @@ const startServer = async () => {
 
     await ensureDifferentialPressureCheckedAtColumn();
     await ensureTemperatureCheckedAtColumn();
+    await ensureUserSessionColumns();
     await initWorkflowTransitions();
     await inituserRolesSync();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log("Server is running at port: " + config.development.PORT);
+      startSessionReaper();
     });
   } catch (error) {
     console.error("Server Connection failed:", error);
