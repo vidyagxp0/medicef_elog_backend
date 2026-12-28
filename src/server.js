@@ -200,7 +200,7 @@ const ensureUserSessionColumns = async () => {
 const ensureBurkholCepaciaColumn = async () => {
   try {
     const queryInterface = sequelize.getQueryInterface();
-    const tableName = "MicrobiallimitRecords"; // Add table name later
+    const tableName = "MicrobialLimitRecords"; // Add table name later
 
     const tableDescription = await queryInterface.describeTable(tableName);
 
