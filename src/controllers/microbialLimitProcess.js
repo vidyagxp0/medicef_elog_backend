@@ -13,7 +13,8 @@ const MicrobialLimitRecord = require("../models/microbialLimitRecord");
 const MicrobialAuditTrail = require("../models/microbialAuditTrail");
 const Process = require("../models/processes");
 const { Op, fn, col, where, literal } = require("sequelize");
-const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+
 const { checkDuplicateByUniqueId } = require("../utils/preventDuplicateRecord");
 
 
@@ -741,6 +742,7 @@ exports.EditMicrobialLimit = async (req, res) => {
         checked_by: record?.checked_by,
         reviewed_by: record?.reviewed_by,
         remarks: record?.remarks,
+        burkhol_cepacia: record?.burkhol_cepacia,
       };
 
   // Compare old and new values
@@ -792,6 +794,7 @@ exports.EditMicrobialLimit = async (req, res) => {
             checked_by: record?.checked_by,
             reviewed_by: record?.reviewed_by,
             remarks: record?.remarks,
+            burkhol_cepacia: record?.burkhol_cepacia,
           },
           {
             where: {
@@ -832,6 +835,7 @@ exports.EditMicrobialLimit = async (req, res) => {
           checked_by: record?.checked_by,
           reviewed_by: record?.reviewed_by,
           remarks: record?.remarks,
+          burkhol_cepacia: record?.burkhol_cepacia,
           done_by_id: req.user.userId
         };
 
