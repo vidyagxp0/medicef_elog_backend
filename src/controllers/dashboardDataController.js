@@ -3,7 +3,7 @@ const formModelRegistry = require("../utils/formModelRegistry");
 
 const Process = require("../models/processes");
 const Department = require("../models/departments");
-const { Op } = require("sequelize");
+const { Op,fn,col  } = require("sequelize");
 const WorkflowState = require("../models/workflowState");
 const UserRole = require("../models/userRoles");
 const auditFieldMap = require("../utils/auditFieldMap");
@@ -137,7 +137,16 @@ const buildFilters = (query, config) => {
   return where;
 };
 
-const buildFilters2 = (query) => {
+const getDoneByColumn = (model) =>
+  ["analyzed_by", "issued_by" ,"observed_by","received_by","prepared_by","dispensingDoneBy","dispensing_doneby","done_by"].find((c) => model.rawAttributes[c]);
+
+const getReviewdByColumn = (model) =>
+  ["reviewed_by", "dispensingCheckedBy","dispensing_verifiedby"].find((c) => model.rawAttributes[c]);
+
+const getActualVerifiedByColumn = (model) =>
+  ["verified_by"].find((c) => model.rawAttributes[c]);
+
+const buildFilters2 = (query, model) => {
   const where = {};
 
   let filters = {};
@@ -163,7 +172,16 @@ const buildFilters2 = (query) => {
      query.uni || filters?.uni  
 
   const done_by=
-     query.done_by || filters?.done_by    
+     query.done_by || filters?.done_by
+     
+  const verified_by=query.verified_by || filters?.verified_by   
+     
+  const doneByColumn = getDoneByColumn(model);
+  const reviewedByColumn =getReviewdByColumn(model)
+  const actuallVerifiedBy =getActualVerifiedByColumn(model);
+
+  const reviewed_by=
+     query.reviewed_by || filters?.reviewed_by   
 
   if (fromDateVal && toDateVal) {
     where.createdAt = {
@@ -179,11 +197,23 @@ const buildFilters2 = (query) => {
     [Op.like]: `%${uni}%`,
   }};
 
-//   if(done_by){
-//     where.done_by = {
-//       [Op.like]: `%${done_by}%`,
-//     }}
-    
+ if (done_by && doneByColumn) {
+  where[doneByColumn] = { [Op.like]: `%${done_by}%` };
+}
+
+  if (reviewed_by && reviewedByColumn) {
+  where[reviewedByColumn] = { [Op.like]: `%${reviewed_by}%` };
+}
+ 
+ if (verified_by && actuallVerifiedBy){
+  where[actuallVerifiedBy]={[Op.like]:`%${verified_by}%`};
+ }
+  // if(reviewed_by){
+  //   where.reviewed_by = {
+  //     [Op.like]: `%${reviewed_by}%`
+  //   }
+  // }
+
   return where;
 };
 
@@ -639,7 +669,7 @@ exports.GetEffectiveElogsById = async (req, res) => {
     }
 
     const { form, record, approverAlias } = registry;
-    const filters = buildFilters2(req.query);
+    const filters = buildFilters2(req.query, record);
 
     const elogData = await form.findAll({
       where: {
@@ -672,6 +702,40 @@ exports.GetEffectiveElogsById = async (req, res) => {
         form_id,
       },
     });
+  
+    // const totalDone_by= await record.findAll({
+    //   where : {
+    //    done_by:done_by,
+    //   }
+    // })
+   const doneByColumn = getDoneByColumn(record);
+   const reviewedByColumn = getReviewdByColumn(record);
+   const actuallVerifiedColumn = getActualVerifiedByColumn(record);
+
+const totalDone_by = doneByColumn
+  ? await record.findAll({
+      attributes: [[doneByColumn, "done_by"]],
+      where: { form_id, [doneByColumn]: { [Op.ne]: null } },
+      group: [doneByColumn],
+    })
+  : [];
+   const totalVerified_by = reviewedByColumn
+  ? await record.findAll({
+      attributes: [[reviewedByColumn, "reviewed_by"]],
+      where: { form_id, [reviewedByColumn]: { [Op.ne]: null } },
+      group: [reviewedByColumn],
+    })
+  : [];
+ const totalActuallVerified_by = actuallVerifiedColumn
+  ? await record.findAll({
+      attributes: [[actuallVerifiedColumn, "verified_by"]],
+      where: { form_id, [actuallVerifiedColumn]: { [Op.ne]: null } },
+      group: [actuallVerifiedColumn],
+    })
+  : [];
+  // const totalActualVerified_by = record.fin
+
+    // console.log("Total ",totalDone_by)
     // console.log("Total",totalRecords);
     let limitNum;
     let totalPages;
@@ -752,10 +816,14 @@ exports.GetEffectiveElogsById = async (req, res) => {
         hasNextPage: currentPage < totalPages,
         hasPrevPage: currentPage > 1,
       },
+
       totalRecords,
       totalPages,
       page: currentPage,
       limit: limitNum,
+      totalDone_by,
+      totalVerified_by,
+      totalActuallVerified_by,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1781,6 +1849,7 @@ exports.effectiveChanges = async (req, res) => {
 };
 
 const PDFDocument = require("pdfkit");
+const { group } = require("console");
 
 
 
