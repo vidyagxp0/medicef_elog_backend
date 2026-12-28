@@ -238,6 +238,7 @@
             <th>Shigella boydii</th>
             <th>C. albicans</th>
             <th>Clostridia</th>
+            <th>Burkholderia Cepacia</th>
             <th>Bile Tolerant Gram –ve bacteria</th>
             <th>Date Of Release	</th>
             <th>Checked By</th>
@@ -271,6 +272,9 @@
               </td>
                 <td>
                   <%= record?.clostridia || "Not Applicable" %>
+                </td>
+                <td>
+                  <%= record?.burkhol_cepacia || "Not Applicable" %>
                 </td>
                 <td>
                   <%= record?.bile_tolerant || "Not Applicable" %>
