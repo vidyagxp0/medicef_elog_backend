@@ -126,6 +126,11 @@ const DailyVerificationForm = require("../models/dailyVerificationForm");
 const DailyVerificationRecord = require("../models/dailyVerificationRecord");
 const DailyVerificationAuditTrail = require("../models/dailyVerificationAuditTrail");
 
+//Sampling Booth
+const SamplingBoothForm = require("../models/samplingBoothForm");
+const SamplingBoothRecord = require("../models/samplingBoothRecord");
+const SamplingBoothAuditTrail = require("../models/samplingBoothAuditTrail");
+
 // Monthly Calibration
 // const MonthlyCalibrationForm = require("../models/monthlyCalibrationForm");
 // const MonthlyCalibrationRecord = require("../models/monthlyCalibrationRecord");
@@ -294,5 +299,12 @@ module.exports = {
 //   audit: MonthlyCalibrationAuditTrail,
 //   approverAlias: "approver",
 // },
+
+27:{
+   form : SamplingBoothForm,
+   record : SamplingBoothRecord,
+   audit : SamplingBoothAuditTrail,
+   approverAlias: "approver",
+},
 
 };
