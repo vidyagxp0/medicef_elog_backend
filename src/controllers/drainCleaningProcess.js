@@ -861,31 +861,51 @@ const normalizeTime = (value) => {
             done_by_id: req.user.userId 
           };
 
-                    const incomingUniqueId = String(createData?.unique_id ?? "").trim();
-          if (incomingUniqueId && seenNewUniqueIds.has(incomingUniqueId)) {
-            continue;
-          }
-          const dupCheck = await checkDuplicateByUniqueId({
-            Model: DrainCleaningRecord,
-            form_id: form_id,
-            unique_id: incomingUniqueId,
-            newRecordData: createData,
-            transaction,
-          });
-          if (dupCheck.action === "bad_request") {
-            await transaction.rollback();
-            return res.status(400).json({ error: true, message: dupCheck.message });
-          }
-          if (dupCheck.action === "skip") {
+          const incomingUniqueId = String(createData?.unique_id ?? "").trim();
+          const hasGridKey =
+            createData.row_id !== undefined &&
+            createData.row_id !== null &&
+            createData.day !== undefined &&
+            createData.day !== null;
+
+          if (incomingUniqueId) {
+            if (seenNewUniqueIds.has(incomingUniqueId)) {
+              continue;
+            }
+            const dupCheck = await checkDuplicateByUniqueId({
+              Model: DrainCleaningRecord,
+              form_id: form_id,
+              unique_id: incomingUniqueId,
+              newRecordData: createData,
+              transaction,
+            });
+            if (dupCheck.action === "bad_request") {
+              await transaction.rollback();
+              return res.status(400).json({ error: true, message: dupCheck.message });
+            }
+            if (dupCheck.action === "skip") {
+              seenNewUniqueIds.add(dupCheck.unique_id);
+              continue;
+            }
+            if (dupCheck.action === "conflict") {
+              await transaction.rollback();
+              return res.status(409).json({ error: true, message: dupCheck.message });
+            }
             seenNewUniqueIds.add(dupCheck.unique_id);
-            continue;
-          }
-          if (dupCheck.action === "conflict") {
+            createData.unique_id = dupCheck.unique_id;
+          } else if (hasGridKey) {
+            const gridKey = `${createData.row_id}_${createData.day}_${createData.month ?? ""}_${createData.year ?? ""}`;
+            if (seenNewUniqueIds.has(gridKey)) {
+              continue;
+            }
+            seenNewUniqueIds.add(gridKey);
+          } else {
             await transaction.rollback();
-            return res.status(409).json({ error: true, message: dupCheck.message });
+            return res.status(400).json({
+              error: true,
+              message: "Record unique_id or row_id/day is required for new entries.",
+            });
           }
-          seenNewUniqueIds.add(dupCheck.unique_id);
-          createData.unique_id = dupCheck.unique_id;
           const newRecord = await DrainCleaningRecord.create(
             createData,
             { transaction }
