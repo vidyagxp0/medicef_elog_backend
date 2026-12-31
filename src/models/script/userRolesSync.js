@@ -43,6 +43,7 @@ const rolesArray1 = [
 { label: "Quality Assurance-Balance Uses Log Book Record-Initiator", },
 { label: "Quality Assurance-Daily verification Record-Initiator", },
 { label: "Quality Assurance-Monthly Calibration Record-Initiator", },
+{ label: "Quality Assurance-Sampling Booth Record-Initiator", },
 
 
 
@@ -79,8 +80,7 @@ const rolesArray1 = [
 { label: "Quality Control-Balance Uses Log Book Record-Initiator", },
 { label: "Quality Control-Daily verification Record-Initiator", },
 { label: "Quality Control-Monthly Calibration Record-Initiator", },
-
-
+{ label: "Quality Control-Sampling Booth Record-Initiator", },
 
 
   // Production
@@ -112,6 +112,7 @@ const rolesArray1 = [
 { label: "Production-Balance Uses Log Book Record-Initiator" },
 { label: "Production-Daily verification Record-Initiator" },
 { label: "Production-Monthly Calibration Record-Initiator" },
+{ label: "Production-Sampling Booth Record-Initiator", },
 
 
 
@@ -144,7 +145,7 @@ const rolesArray1 = [
 { label: "Warehouse-Balance Uses Log Book Record-Initiator" },
 { label: "Warehouse-Daily verification Record-Initiator" },
 { label: "Warehouse-Monthly Calibration Record-Initiator" },
-
+{ label: "Warehouse-Sampling Booth Record-Initiator", },
 
 
 
@@ -177,7 +178,7 @@ const rolesArray1 = [
 { label: "Engineering-Balance Uses Log Book Record-Initiator" },
 { label: "Engineering-Daily verification Record-Initiator" },
 { label: "Engineering-Monthly Calibration Record-Initiator" },
-
+{ label: "Engineering-Sampling Booth Record-Initiator", },
 
 
   // Human Resources
@@ -215,7 +216,7 @@ const rolesArray1 = [
 { label: "Human Resources-Balance Uses Log Book Record-Initiator" },
 { label: "Human Resources-Daily verification Record-Initiator" },
 { label: "Human Resources-Monthly Calibration Record-Initiator" },
-
+{ label: "Human Resources-Sampling Booth Record-Initiator", },
 
 
   // Information Technology
@@ -264,7 +265,7 @@ const rolesArray1 = [
 { label: "Information Technology-Balance Uses Log Book Record-Initiator" },
 { label: "Information Technology-Daily verification Record-Initiator" },
 { label: "Information Technology-Monthly Calibration Record-Initiator" },
-
+{ label: "Information Technology-Sampling Booth Record-Initiator", },
 
 
 
@@ -297,7 +298,7 @@ const rolesArray1 = [
 { label: "Accounts-Balance Uses Log Book Record-Initiator" },
 { label: "Accounts-Daily verification Record-Initiator" },
 { label: "Accounts-Monthly Calibration Record-Initiator" },
-
+{ label: "Accounts-Sampling Booth Record-Initiator", },
 
       
   // PPIC
@@ -357,7 +358,7 @@ const rolesArray1 = [
 { label: "Production Planning and Inventory Control-Balance Uses Log Book Record-Initiator" },
 { label: "Production Planning and Inventory Control-Daily verification Record-Initiator" },
 { label: "Production Planning and Inventory Control-Monthly Calibration Record-Initiator" },
-
+{ label: "Production Planning and Inventory Control-Sampling Booth Record-Initiator", },
 
 
   // Regulatory Affairs
@@ -396,6 +397,7 @@ const rolesArray1 = [
 { label: "Regulatory Affairs-Balance Uses Log Book Record-Initiator" },
 { label: "Regulatory Affairs-Daily verification Record-Initiator" },
 { label: "Regulatory Affairs-Monthly Calibration Record-Initiator" },
+{ label: "Regulatory Affairs-Sampling Booth Record-Initiator", },
 
 
 ];
@@ -436,6 +438,8 @@ const rolesArray2 = [
 { label: "Quality Assurance-Balance Uses Log Book Record-Reviewer", },
 { label: "Quality Assurance-Daily verification Record-Reviewer", },
 { label: "Quality Assurance-Monthly Calibration Record-Reviewer", },
+{ label: "Quality Assurance-Monthly Calibration Record-Reviewer", },
+{  label: "Quality Assurance-Sampling Booth Record-Reviewer", },
 
 
 
@@ -471,7 +475,7 @@ const rolesArray2 = [
 { label: "Quality Control-Balance Uses Log Book Record-Reviewer", },
 { label: "Quality Control-Daily verification Record-Reviewer", },
 { label: "Quality Control-Monthly Calibration Record-Reviewer", },
-
+{ label: "Quality Control-Sampling Booth Record-Reviewer", },
 
 
 
@@ -504,7 +508,7 @@ const rolesArray2 = [
 { label: "Production-Balance Uses Log Book Record-Reviewer" },
 { label: "Production-Daily verification Record-Reviewer" },
 { label: "Production-Monthly Calibration Record-Reviewer" },
-
+{ label: "Production-Sampling Booth Record-Reviewer", },
 
 
   // Warehouse
@@ -536,7 +540,7 @@ const rolesArray2 = [
 { label: "Warehouse-Balance Uses Log Book Record-Reviewer" },
 { label: "Warehouse-Daily verification Record-Reviewer" },
 { label: "Warehouse-Monthly Calibration Record-Reviewer" },
-
+{ label: "Warehouse-Sampling Booth Record-Reviewer", },
 
 
   // Engineering
@@ -568,6 +572,7 @@ const rolesArray2 = [
 { label: "Engineering-Balance Uses Log Book Record-Reviewer" },
 { label: "Engineering-Daily verification Record-Reviewer" },
 { label: "Engineering-Monthly Calibration Record-Reviewer" },
+{ label: "Engineering-Sampling Booth Record-Reviewer", },
 
 
 
@@ -602,7 +607,7 @@ const rolesArray2 = [
 { label: "Human Resources-Balance Uses Log Book Record-Reviewer" },
 { label: "Human Resources-Daily verification Record-Reviewer" },
 { label: "Human Resources-Monthly Calibration Record-Reviewer" },
-
+{ label: "Human Resources-Sampling Booth Record-Reviewer", },
 
 
   // Information Technology
@@ -657,6 +662,7 @@ const rolesArray2 = [
 { label: "Information Technology-Balance Uses Log Book Record-Reviewer" },
 { label: "Information Technology-Daily verification Record-Reviewer" },
 { label: "Information Technology-Monthly Calibration Record-Reviewer" },
+{ label: "Information Technology-Sampling Booth Record-Reviewer", },
 
 
 
@@ -690,7 +696,7 @@ const rolesArray2 = [
 { label: "Accounts-Balance Uses Log Book Record-Reviewer" },
 { label: "Accounts-Daily verification Record-Reviewer" },
 { label: "Accounts-Monthly Calibration Record-Reviewer" },
-
+{ label: "Accounts-Sampling Booth Record-Reviewer", },
 
 
   // PPIC
@@ -761,7 +767,7 @@ const rolesArray2 = [
 { label: "Production Planning and Inventory Control-Balance Uses Log Book Record-Reviewer" },
 { label: "Production Planning and Inventory Control-Daily verification Record-Reviewer" },
 { label: "Production Planning and Inventory Control-Monthly Calibration Record-Reviewer" },
-
+{ label: "Production Planning and Inventory Control-Sampling Booth Record-Reviewer", },
 
 
 
@@ -804,6 +810,7 @@ const rolesArray2 = [
 { label: "Regulatory Affairs-Balance Uses Log Book Record-Reviewer" },
 { label: "Regulatory Affairs-Daily verification Record-Reviewer" },
 { label: "Regulatory Affairs-Monthly Calibration Record-Reviewer" },
+{ label: "Regulatory Affairs-Sampling Booth Record-Reviewer", },
 
 ];
 
@@ -847,6 +854,7 @@ const rolesArray3 = [
 { label: "Quality Assurance-Balance Uses Log Book Record-Approver", },
 { label: "Quality Assurance-Daily verification Record-Approver", },
 { label: "Quality Assurance-Monthly Calibration Record-Approver", },
+{ label: "Quality Assurance-Sampling Booth Record-Approver", },
 
 
 
@@ -889,6 +897,7 @@ const rolesArray3 = [
 { label: "Quality Control-Balance Uses Log Book Record-Approver", },
 { label: "Quality Control-Daily verification Record-Approver", },
 { label: "Quality Control-Monthly Calibration Record-Approver", },
+{ label: "Quality Control-Sampling Booth Record-Approver", },
 
 
 
@@ -922,6 +931,7 @@ const rolesArray3 = [
 { label: "Production-Balance Uses Log Book Record-Approver" },
 { label: "Production-Daily verification Record-Approver" },
 { label: "Production-Monthly Calibration Record-Approver" },
+{ label: "Production-Sampling Booth Record-Approver", },
 
 
   // Warehouse
@@ -954,6 +964,7 @@ const rolesArray3 = [
 { label: "Warehouse-Balance Uses Log Book Record-Approver" },
 { label: "Warehouse-Daily verification Record-Approver" },
 { label: "Warehouse-Monthly Calibration Record-Approver" },
+{ label: "Warehouse-Sampling Booth Record-Approver", },
 
 
 
@@ -987,7 +998,7 @@ const rolesArray3 = [
 { label: "Engineering-Balance Uses Log Book Record-Approver" },
 { label: "Engineering-Daily verification Record-Approver" },
 { label: "Engineering-Monthly Calibration Record-Approver" },
-
+{ label: "Engineering-Sampling Booth Record-Approver", },
 
 
   // Human Resources
@@ -1029,6 +1040,7 @@ const rolesArray3 = [
 { label: "Human Resources-Balance Uses Log Book Record-Approver" },
 { label: "Human Resources-Daily verification Record-Approver" },
 { label: "Human Resources-Monthly Calibration Record-Approver" },
+{ label: "Human Resources-Sampling Booth Record-Approver", },
 
 
 
@@ -1087,7 +1099,7 @@ const rolesArray3 = [
 { label: "Information Technology-Balance Uses Log Book Record-Approver" },
 { label: "Information Technology-Daily verification Record-Approver" },
 { label: "Information Technology-Monthly Calibration Record-Approver" },
-
+{ label: "Information Technology-Sampling Booth Record-Approver", },
 
 
   // Accounts
@@ -1120,7 +1132,7 @@ const rolesArray3 = [
 { label: "Accounts-Balance Uses Log Book Record-Approver" },
 { label: "Accounts-Daily verification Record-Approver" },
 { label: "Accounts-Monthly Calibration Record-Approver" },
-
+{ label: "Accounts-Sampling Booth Record-Approver", },
 
   // PPIC
   {
@@ -1189,6 +1201,7 @@ const rolesArray3 = [
 { label: "Production Planning and Inventory Control-Balance Uses Log Book Record-Approver" },
 { label: "Production Planning and Inventory Control-Daily verification Record-Approver" },
 { label: "Production Planning and Inventory Control-Monthly Calibration Record-Approver" },
+{ label: "Production Planning and Inventory Control-Sampling Booth Record-Approver", },
 
 
   // Regulatory Affairs
@@ -1230,6 +1243,7 @@ const rolesArray3 = [
 { label: "Regulatory Affairs-Balance Uses Log Book Record-Approver" },
 { label: "Regulatory Affairs-Daily verification Record-Approver" },
 { label: "Regulatory Affairs-Monthly Calibration Record-Approver" },
+{ label: "Regulatory Affairs-Sampling Booth Record-Approver", },
 
 
 ];
@@ -1293,7 +1307,7 @@ const rolesArray4 = [
 { label: "Quality Assurance-Balance Uses Log Book Record-Fullpermission", },
 { label: "Quality Assurance-Daily verification Record-Fullpermission", },
 { label: "Quality Assurance-Monthly Calibration Record-Fullpermission", },
-
+{ label: "Quality Assurance-Sampling Booth Record-Fullpermission", },
 
 
   // Quality Control
@@ -1351,6 +1365,7 @@ const rolesArray4 = [
 { label: "Quality Control-Balance Uses Log Book Record-Fullpermission", },
 { label: "Quality Control-Daily verification Record-Fullpermission", },
 { label: "Quality Control-Monthly Calibration Record-Fullpermission", },
+{ label: "Quality Control-Sampling Booth Record-Fullpermission", },
 
 
   // Production
@@ -1401,7 +1416,7 @@ const rolesArray4 = [
 { label: "Production-Balance Uses Log Book Record-Fullpermission" },
 { label: "Production-Daily verification Record-Fullpermission" },
 { label: "Production-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Production-Sampling Booth Record-Fullpermission", },
 
 
   // Warehouse
@@ -1452,7 +1467,7 @@ const rolesArray4 = [
 { label: "Warehouse-Balance Uses Log Book Record-Fullpermission" },
 { label: "Warehouse-Daily verification Record-Fullpermission" },
 { label: "Warehouse-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Warehouse-Sampling Booth Record-Fullpermission", },
 
 
   // Engineering
@@ -1503,7 +1518,7 @@ const rolesArray4 = [
 { label: "Engineering-Balance Uses Log Book Record-Fullpermission" },
 { label: "Engineering-Daily verification Record-Fullpermission" },
 { label: "Engineering-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Engineering-Sampling Booth Record-Fullpermission", },
 
 
   // Human Resources
@@ -1561,7 +1576,7 @@ const rolesArray4 = [
 { label: "Human Resources-Balance Uses Log Book Record-Fullpermission" },
 { label: "Human Resources-Daily verification Record-Fullpermission" },
 { label: "Human Resources-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Human Resources-Sampling Booth Record-Fullpermission", },
 
 
   // Information Technology
@@ -1623,7 +1638,7 @@ const rolesArray4 = [
 { label: "Information Technology-Balance Uses Log Book Record-Fullpermission" },
 { label: "Information Technology-Daily verification Record-Fullpermission" },
 { label: "Information Technology-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Information Technology-Sampling Booth Record-Fullpermission", },
 
 
   // Accounts
@@ -1668,7 +1683,7 @@ const rolesArray4 = [
 { label: "Accounts-Balance Uses Log Book Record-Fullpermission" },
 { label: "Accounts-Daily verification Record-Fullpermission" },
 { label: "Accounts-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Accounts-Sampling Booth Record-Fullpermission", },
 
 
   // PPIC
@@ -1738,7 +1753,7 @@ const rolesArray4 = [
 { label: "Production Planning and Inventory Control-Balance Uses Log Book Record-Fullpermission" },
 { label: "Production Planning and Inventory Control-Daily verification Record-Fullpermission" },
 { label: "Production Planning and Inventory Control-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Production Planning and Inventory Control-Sampling Booth Record-Fullpermission", },
 
 
   // Regulatory Affairs
@@ -1799,7 +1814,7 @@ const rolesArray4 = [
 { label: "Regulatory Affairs-Balance Uses Log Book Record-Fullpermission" },
 { label: "Regulatory Affairs-Daily verification Record-Fullpermission" },
 { label: "Regulatory Affairs-Monthly Calibration Record-Fullpermission" },
-
+{ label: "Regulatory Affairs-Sampling Booth Record-Fullpermission", },
 
 
 ];
@@ -1911,5 +1926,13 @@ const userRolesSync = async () => {
     console.error("User role sync failed:", error.message);
   }
 };
+// const userRolesSync = async () => {
+//   try {
+//     await assignInitiatorRoles();
+//   } catch (error) {
+//     console.error("User role sync failed:", error.message);
+//   }
+// };
+
 
 module.exports = userRolesSync;

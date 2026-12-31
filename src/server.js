@@ -37,6 +37,7 @@ const dispensingRecordRoutes = require("./routes/dispensing");
 const coldChamberRoutes = require("./routes/coldChamber");
 const returnedFinishedRoutes = require("./routes/returnedFinished");
 const dispensingBoothRoutes = require("./routes/dispensingBooth");
+const samplingBoothRoutes = require("./routes/samplingBooth");
 const autoclaveSterelizationRoutes = require("./routes/autoclaveSterelization");
 const drainCleaningFormRoutes = require("./routes/drainCleaning");
 const breakdownMaintenanceRoutes = require("./routes/breakdownMaintenance");
@@ -53,6 +54,8 @@ const workFLow = require("./routes/workflow");
 
 const app = express();
 const server = http.createServer(app);
+const WorkflowState = require("./models/workflowState");
+const SamplingBoothForm = require("./models/samplingBoothForm");
 
 // ------------------ MIDDLEWARE ------------------
 app.use(express.json());
@@ -115,6 +118,7 @@ app.use("/dispensing-record", dispensingRecordRoutes);
 app.use("/cold-chamber", coldChamberRoutes);
 app.use("/returned-finished", returnedFinishedRoutes);
 app.use("/dispensing-booth", dispensingBoothRoutes);
+app.use("/sampling-booth", samplingBoothRoutes);
 app.use("/autoclave-sterelization", autoclaveSterelizationRoutes);
 app.use("/drain-cleaning", drainCleaningFormRoutes);
 app.use("/breakdown-maintenance", breakdownMaintenanceRoutes);
@@ -254,6 +258,518 @@ const ensureProvisionCloseColumns = async () => {
     throw error;
   }
 };
+const ensureSamplingBoothAuditTrailTable = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+
+    const tableName = "SamplingBoothAuditTrail";
+
+    // Check whether table already exists
+    const tables = await queryInterface.showAllTables();
+
+    if (!tables.includes(tableName)) {
+      await queryInterface.createTable(tableName, {
+        auditTrail_id: {
+          type: DataTypes.INTEGER,
+          primaryKey: true,
+          autoIncrement: true,
+          allowNull: false,
+        },
+
+        form_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "SamplingBoothForms",
+            key: "form_id",
+          },
+          onUpdate: "CASCADE",
+          onDelete: "CASCADE",
+        },
+
+        changed_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Users",
+            key: "user_id",
+          },
+          onUpdate: "CASCADE",
+          onDelete: "RESTRICT",
+        },
+
+        field_name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        previous_value: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+
+        new_value: {
+          type: DataTypes.TEXT,
+          allowNull: false,
+        },
+
+        previous_status: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        new_status: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        declaration: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        action: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        createdAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+
+        updatedAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+      });
+
+      console.log(`Created table ${tableName}`);
+    } else {
+      console.log(`Table ${tableName} already exists`);
+    }
+  } catch (error) {
+    console.error("SamplingBoothAuditTrail migration error:", error.message);
+
+    throw error;
+  }
+};
+
+const ensureSamplingBoothFormTable = async () => {
+  try {
+    await WorkflowState.sync(); // parent first
+    await SamplingBoothForm.sync();
+    const queryInterface = sequelize.getQueryInterface();
+
+    const tableName = "SamplingBoothForms";
+
+    const tables = await queryInterface.showAllTables();
+
+    if (!tables.includes(tableName)) {
+      await queryInterface.createTable(tableName, {
+        form_id: {
+          type: DataTypes.INTEGER,
+          primaryKey: true,
+          autoIncrement: true,
+          allowNull: false,
+        },
+
+        department_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Departments",
+            key: "department_id",
+          },
+        },
+
+        process_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Processes",
+            key: "process_id",
+          },
+        },
+
+        initiator_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Users",
+            key: "user_id",
+          },
+        },
+
+        initiator_name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        date_of_initiation: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+
+        initiatorDate: {
+          type: DataTypes.DATE,
+        },
+
+        approverDate: {
+          type: DataTypes.DATE,
+        },
+
+        reviewerDate: {
+          type: DataTypes.DATE,
+        },
+
+        description: {
+          type: DataTypes.TEXT,
+        },
+
+        status: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        stage: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+
+        departmentName: {
+          type: DataTypes.STRING,
+        },
+
+        samplingBoothArea: {
+          type: DataTypes.STRING,
+        },
+
+        samplingBoothID: {
+          type: DataTypes.STRING,
+        },
+
+        limitData: {
+          type: DataTypes.JSON,
+          allowNull: true,
+        },
+
+        reviewer_id: {
+          type: DataTypes.JSON,
+          allowNull: false,
+        },
+
+        reviewerData: {
+          type: DataTypes.JSON,
+          allowNull: false,
+        },
+
+        approver_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Users",
+            key: "user_id",
+          },
+        },
+
+        reviewerComment: {
+          type: DataTypes.STRING,
+        },
+
+        approverComment: {
+          type: DataTypes.STRING,
+        },
+
+        initiatorComment: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        initiatorAttachment: {
+          type: DataTypes.STRING,
+        },
+
+        initiatorName: {
+          type: DataTypes.STRING,
+        },
+
+        reviewerAttachment: {
+          type: DataTypes.STRING,
+        },
+
+        reviewerName: {
+          type: DataTypes.STRING,
+        },
+
+        approverAttachment: {
+          type: DataTypes.STRING,
+        },
+
+        approverName: {
+          type: DataTypes.STRING,
+        },
+
+        additionalAttachment: {
+          type: DataTypes.STRING,
+        },
+
+        additionalInfo: {
+          type: DataTypes.STRING,
+        },
+
+        area_name: {
+          type: DataTypes.STRING,
+        },
+
+        room_id: {
+          type: DataTypes.STRING,
+        },
+
+        revision_of_form_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+
+        parentRecordName: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+
+        revision_number: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+
+        revision_justification: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+
+        is_revision_locked: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+
+        revision_requested_by: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+
+        revision_requested_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+
+        workflow_state_id: {
+          type: DataTypes.INTEGER,
+          defaultValue: 1,
+          references: {
+            model: "WorkflowStates",
+            key: "id",
+          },
+        },
+
+        createdAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+
+        updatedAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+      });
+
+      console.log(`Created table ${tableName}`);
+    } else {
+      console.log(`Table ${tableName} already exists`);
+    }
+  } catch (error) {
+    console.error("SamplingBoothForm migration error:", error.message);
+
+    throw error;
+  }
+};
+
+const ensureSamplingBoothRecordTable = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+
+    const tableName = "SamplingBoothRecords";
+
+    const tables = await queryInterface.showAllTables();
+
+    if (!tables.includes(tableName)) {
+      await queryInterface.createTable(tableName, {
+        record_id: {
+          type: DataTypes.INTEGER,
+          autoIncrement: true,
+          primaryKey: true,
+          allowNull: false,
+        },
+
+        form_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "SamplingBoothForms",
+            key: "form_id",
+          },
+          onUpdate: "CASCADE",
+          onDelete: "CASCADE",
+        },
+
+        unique_id: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        date: {
+          type: DataTypes.DATEONLY,
+          allowNull: false,
+        },
+
+        rlaf_start_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        pre_filter: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        intermediate_filter: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        hepa_filter: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        product: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        batch_no: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        batch_size: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sampling_start_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sampling_end_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        rlaf_end_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sampling_doneby: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sampling_verifiedby: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        type_of_cleaning: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sbc_start_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sbc_end_time: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        sbc_doneby: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        done_by_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+
+        sbc_verifiedby: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+
+        checked_by: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        remarks: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        checked_at_doneBy: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        checked_at_checkedBy: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+
+        createdAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+
+        updatedAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: sequelize.literal("CURRENT_TIMESTAMP"),
+        },
+      });
+
+      console.log(`Created table ${tableName}`);
+    } else {
+      console.log(`Table ${tableName} already exists`);
+    }
+  } catch (error) {
+    console.error("SamplingBoothRecord migration error:", error.message);
+
+    throw error;
+  }
+};
 
 const startServer = async () => {
   try {
@@ -270,6 +786,10 @@ const startServer = async () => {
     await ensureBurkholCepaciaColumn();
     await initWorkflowTransitions();
     await inituserRolesSync();
+    // await ensureSamplingBoothAuditTrailTable();
+    await ensureSamplingBoothFormTable();
+    await ensureSamplingBoothRecordTable();
+    await ensureSamplingBoothAuditTrailTable();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log("Server is running at port: " + config.development.PORT);
