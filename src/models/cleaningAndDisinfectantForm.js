@@ -167,8 +167,16 @@ workflow_state_id: {
     model: WorkflowState,
     key: "id"
   }
-}
-});
+},
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 CleaningAndDisinfectantForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(CleaningAndDisinfectantForm, { foreignKey: "department_id" });

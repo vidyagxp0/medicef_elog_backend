@@ -168,8 +168,16 @@ const DPMonitoringForm = sequelize.define("DPMonitoringForm", {
     model: WorkflowState,
     key: "id"
   }
-}
-});
+},
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 DPMonitoringForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(DPMonitoringForm, { foreignKey: "department_id" });

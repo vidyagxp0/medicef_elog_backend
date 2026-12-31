@@ -107,6 +107,7 @@
 </head>
 
 <body>
+  <%- include('./partials/effectiveStatusBanner', { reportData }) %>
 
   <% const formatDateOnly=(date)=> {
     if (!date) return "Not Applicable";

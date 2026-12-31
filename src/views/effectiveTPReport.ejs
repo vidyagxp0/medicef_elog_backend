@@ -94,6 +94,7 @@
 </head>
 
 <body>
+  <%- include('./partials/effectiveStatusBanner', { reportData }) %>
 
     <% const formatDateTime=(date)=> {
         if (!date) return "NA";

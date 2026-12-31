@@ -195,7 +195,15 @@ const DailyCalibrationForm = sequelize.define("DailyCalibrationForm", {
       key: "id",
     },
   },
-});
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 DailyCalibrationForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(DailyCalibrationForm, { foreignKey: "department_id" });

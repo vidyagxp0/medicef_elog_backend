@@ -219,7 +219,15 @@ const DailyVerificationForm = sequelize.define("DailyVerificationForm", {
       key: "id",
     },
   },
-});
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 DailyVerificationForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(DailyVerificationForm, { foreignKey: "department_id" });

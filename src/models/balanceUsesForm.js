@@ -177,7 +177,15 @@ const BalanceUsesForm = sequelize.define("BalanceUsesForm", {
       key: "id",
     },
   },
-});
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 BalanceUsesForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(BalanceUsesForm, { foreignKey: "department_id" });

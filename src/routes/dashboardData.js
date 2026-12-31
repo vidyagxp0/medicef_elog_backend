@@ -72,4 +72,11 @@ router.get(
   auditReviewController.getAuditReviews
 );
 
+// Close effective e-log (common for all processes, e-sign verified)
+router.post(
+  "/close-elog/:process_id/:form_id",
+  Auth.checkUserJwtToken,
+  dashboardDataController.closeEffectiveElog
+);
+
 module.exports = router;

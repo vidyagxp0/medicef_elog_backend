@@ -14,6 +14,7 @@ const path = require("path");
 const { sequelize } = require("../config/db");
 const { getElogDocsUrl } = require("../middlewares/authentication");
 const EffectiveChangeAudit = require("../models/effectiveChangeAudit");
+const bcrypt = require("bcrypt");
 
 
 const getUserById = async (user_id) => {
@@ -232,6 +233,7 @@ exports.GetAllElogs = async (req, res) => {
     }
 
     const targetProcessId = req.query.process_id || filtersObj.process_id || filtersObj.recordType;
+    const dashboardTab = String(req.query.dashboardTab || filtersObj.dashboardTab || "all").toLowerCase();
     const page = parseInt(req.query.page || filtersObj.page || 1, 10);
     const limit = parseInt(req.query.limit || filtersObj.limit || 10, 10);
     const targetEquipInstId = req.query.equipInstId || filtersObj.equipInstId;
@@ -299,11 +301,17 @@ exports.GetAllElogs = async (req, res) => {
       ) {
         formAttributes.push("parentRecordName");
       }
-      if (
-        FormModel.rawAttributes &&
-        FormModel.rawAttributes.revision_of_form_id
-      ) {
+      if (FormModel.rawAttributes && FormModel.rawAttributes.revision_of_form_id) {
         formAttributes.push("revision_of_form_id");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.revision_number) {
+        formAttributes.push("revision_number");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.is_revision_locked) {
+        formAttributes.push("is_revision_locked");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.is_provision_locked) {
+        formAttributes.push("is_provision_locked");
       }
 
       const records = await FormModel.findAll({
@@ -347,6 +355,17 @@ exports.GetAllElogs = async (req, res) => {
           departmentName: record.departmentName,
           area_name: record.area_name,
           parentRecordName: record.parentRecordName ?? null,
+          revision_of_form_id: record.revision_of_form_id ?? null,
+          revision_number: Number(record.revision_number || 0),
+          is_revision_locked:
+            record.is_revision_locked === true ||
+            record.is_revision_locked === 1 ||
+            record.is_revision_locked === "1",
+          is_provision_locked:
+            record.is_provision_locked === true ||
+            record.is_provision_locked === 1 ||
+            record.is_provision_locked === "1",
+          workflow_state_id: record.workflow_state_id ?? null,
           equipmentID: equipmentVal,
           instrumentID: instrumentVal,
           workflow_state: record.workflow_state
@@ -384,9 +403,36 @@ exports.GetAllElogs = async (req, res) => {
       return dateB - dateA;
     });
 
-    const totalRecords = response.length;
+    const getRecordCategory = (item) => {
+      const rec = item.data?.[0] || {};
+      const wfId = Number(rec.workflow_state_id || 0);
+      const st = String(rec.workflow_state?.code || rec.status || "").toLowerCase();
+      const isCompleted = wfId === 4 || st.includes("close") || st.includes("done");
+      const isCancelled = wfId === 5 || st.includes("cancel");
+      const isRevision = rec.revision_of_form_id != null || rec.is_revision_locked === true;
+      return { isCompleted, isCancelled, isRevision, isInProgress: !isCompleted && !isCancelled };
+    };
+
+    const tabCounts = { all: response.length, in_progress: 0, revisions: 0, completed: 0 };
+    for (const item of response) {
+      const cat = getRecordCategory(item);
+      if (cat.isInProgress) tabCounts.in_progress += 1;
+      if (cat.isRevision) tabCounts.revisions += 1;
+      if (cat.isCompleted) tabCounts.completed += 1;
+    }
+
+    let filteredResponse = response;
+    if (dashboardTab === "in_progress") {
+      filteredResponse = response.filter((item) => getRecordCategory(item).isInProgress);
+    } else if (dashboardTab === "revisions") {
+      filteredResponse = response.filter((item) => getRecordCategory(item).isRevision);
+    } else if (dashboardTab === "completed") {
+      filteredResponse = response.filter((item) => getRecordCategory(item).isCompleted);
+    }
+
+    const totalRecords = filteredResponse.length;
     const startIndex = (page - 1) * limit;
-    const paginatedData = response.slice(startIndex, startIndex + limit);
+    const paginatedData = filteredResponse.slice(startIndex, startIndex + limit);
 
     res.json({
       error: false,
@@ -395,6 +441,7 @@ exports.GetAllElogs = async (req, res) => {
       totalPages: Math.ceil(totalRecords / limit),
       page,
       limit,
+      counts: tabCounts,
     });
   } catch (error) {
     console.error(error);
@@ -477,6 +524,9 @@ exports.GetAllEffectiveElogs = async (req, res) => {
     }
 
     const targetProcessId = req.query.process_id || filtersObj.process_id || filtersObj.recordType;
+    const effectiveStatusFilter = String(
+      req.query.effectiveStatus || filtersObj.effectiveStatus || "all"
+    ).toLowerCase();
     const page = parseInt(req.query.page || filtersObj.page || 1, 10);
     const limit = parseInt(req.query.limit || filtersObj.limit || 10, 10);
     const targetEquipInstId = req.query.equipInstId || filtersObj.equipInstId;
@@ -547,6 +597,18 @@ exports.GetAllEffectiveElogs = async (req, res) => {
       if (FormModel.rawAttributes && FormModel.rawAttributes.fiscal_year) {
         formAttributes.push("fiscal_year");
       }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.is_revision_locked) {
+        formAttributes.push("is_revision_locked");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.is_provision_locked) {
+        formAttributes.push("is_provision_locked");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.revision_number) {
+        formAttributes.push("revision_number");
+      }
+      if (FormModel.rawAttributes && FormModel.rawAttributes.revision_of_form_id) {
+        formAttributes.push("revision_of_form_id");
+      }
 
       const records = await FormModel.findAll({
         attributes: formAttributes,
@@ -580,6 +642,20 @@ exports.GetAllEffectiveElogs = async (req, res) => {
           }
         }
 
+        const isRevisionLocked =
+          record.is_revision_locked === true ||
+          record.is_revision_locked === 1 ||
+          record.is_revision_locked === "1";
+        const isProvisionLocked =
+          record.is_provision_locked === true ||
+          record.is_provision_locked === 1 ||
+          record.is_provision_locked === "1";
+        const effectiveStatus = isRevisionLocked
+          ? "revised"
+          : isProvisionLocked
+            ? "closed"
+            : "active";
+
         return {
           form_id: record.form_id,
           process_id: record.process_id,
@@ -593,6 +669,11 @@ exports.GetAllEffectiveElogs = async (req, res) => {
           equipmentID: equipmentVal,
           instrumentID: instrumentVal,
           parentRecordName: record.parentRecordName ?? null,
+          is_revision_locked: isRevisionLocked,
+          is_provision_locked: isProvisionLocked,
+          revision_number: Number(record.revision_number || 0),
+          revision_of_form_id: record.revision_of_form_id ?? null,
+          effective_status: effectiveStatus,
           workflow_state: record.workflow_state
             ? {
                 code: record.workflow_state.code,
@@ -628,9 +709,46 @@ exports.GetAllEffectiveElogs = async (req, res) => {
       return dateB - dateA;
     });
 
-    const totalRecords = response.length;
+    const statusCounts = {
+      all: response.length,
+      active: 0,
+      closed: 0,
+      revised: 0,
+    };
+    for (const item of response) {
+      const st = item.data?.[0]?.effective_status || "active";
+      if (st === "revised") {
+        statusCounts.revised += 1;
+        statusCounts.closed += 1;
+      } else if (st === "closed") {
+        statusCounts.closed += 1;
+      } else {
+        statusCounts.active += 1;
+      }
+    }
+
+    let filteredResponse = response;
+    if (effectiveStatusFilter === "active") {
+      filteredResponse = response.filter(
+        (item) => (item.data?.[0]?.effective_status || "active") === "active"
+      );
+    } else if (
+      effectiveStatusFilter === "closed" ||
+      effectiveStatusFilter === "closed_or_revised"
+    ) {
+      filteredResponse = response.filter((item) => {
+        const st = item.data?.[0]?.effective_status || "active";
+        return st === "closed" || st === "revised";
+      });
+    } else if (effectiveStatusFilter === "revised") {
+      filteredResponse = response.filter(
+        (item) => item.data?.[0]?.effective_status === "revised"
+      );
+    }
+
+    const totalRecords = filteredResponse.length;
     const startIndex = (page - 1) * limit;
-    const paginatedData = response.slice(startIndex, startIndex + limit);
+    const paginatedData = filteredResponse.slice(startIndex, startIndex + limit);
 
     res.json({
       error: false,
@@ -639,6 +757,7 @@ exports.GetAllEffectiveElogs = async (req, res) => {
       totalPages: Math.ceil(totalRecords / limit),
       page,
       limit,
+      counts: statusCounts,
     });
   } catch (error) {
     console.error(error);
@@ -1262,6 +1381,8 @@ exports.generateAuditPdfbyId = async (req, res) => {
     }
   }
 };
+
+
 
 exports.deleteAttachment = async (req, res) => {
   const transaction = await sequelize.transaction();
@@ -2137,5 +2258,172 @@ return res.end(pdfBuffer);
     if (browser) {
       await browser.close();
     }
+  }
+};
+
+exports.closeEffectiveElog = async (req, res) => {
+  const { process_id, form_id } = req.params;
+  const { reason, provisionJustification, esignInput, password } = req.body || {};
+  const justification = String(reason ?? provisionJustification ?? "").trim();
+
+  if (!process_id || !form_id) {
+    return res.status(400).json({
+      error: true,
+      message: "process_id and form_id are required.",
+    });
+  }
+
+  if (!justification) {
+    return res.status(400).json({
+      error: true,
+      message: "Please provide a reason for closing this e-log.",
+    });
+  }
+
+  if (
+    typeof esignInput !== "string" ||
+    !esignInput.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res.status(400).json({
+      error: true,
+      message: "Please provide your employee id/username and password.",
+    });
+  }
+
+  const registry = formModelRegistry[process_id];
+  if (!registry || !registry.form) {
+    return res.status(404).json({
+      error: true,
+      message: "Invalid process ID.",
+    });
+  }
+
+  const FormModel = registry.form;
+  const transaction = await sequelize.transaction();
+
+  try {
+    const user = await User.findOne({
+      where: { user_id: req.user.userId, isActive: true },
+      transaction,
+    });
+
+    if (!user) {
+      await transaction.rollback();
+      return res.status(401).json({
+        error: true,
+        message: "Invalid e-signature.",
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      await transaction.rollback();
+      return res.status(401).json({
+        error: true,
+        message: "Invalid e-signature credentials.",
+      });
+    }
+
+    const identifier = esignInput.trim();
+    const isUsernameValid = String(user.userName ?? "") === identifier;
+    const isEmployeeIDValid = String(user.employeeID ?? "") === identifier;
+    if (!isUsernameValid && !isEmployeeIDValid) {
+      await transaction.rollback();
+      return res.status(401).json({
+        error: true,
+        message: "Invalid e-signature credentials.",
+      });
+    }
+
+    const form = await FormModel.findOne({
+      where: { form_id },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!form) {
+      await transaction.rollback();
+      return res.status(404).json({
+        error: true,
+        message: "E-log not found.",
+      });
+    }
+
+    if (
+      form.is_revision_locked === true ||
+      form.is_revision_locked === 1 ||
+      form.is_revision_locked === "1"
+    ) {
+      await transaction.rollback();
+      return res.status(409).json({
+        error: true,
+        message: "This e-log is already revised and locked.",
+      });
+    }
+
+    if (
+      form.is_provision_locked === true ||
+      form.is_provision_locked === 1 ||
+      form.is_provision_locked === "1"
+    ) {
+      await transaction.rollback();
+      return res.status(409).json({
+        error: true,
+        message: "This e-log is already closed.",
+      });
+    }
+
+    await form.update(
+      {
+        is_provision_locked: true,
+        provision_justification: justification,
+      },
+      { transaction }
+    );
+
+    const now = new Date();
+    await EffectiveChangeAudit.bulkCreate(
+      [
+        {
+          form_id: form.form_id,
+          process_id: Number(process_id),
+          performed_by: user.user_id,
+          field_name: "is_provision_locked",
+          previous_value: "false",
+          new_value: "true",
+          status: "updated",
+          performed_at: now,
+        },
+        {
+          form_id: form.form_id,
+          process_id: Number(process_id),
+          performed_by: user.user_id,
+          field_name: "provision_justification",
+          previous_value: form.provision_justification ?? null,
+          new_value: justification,
+          status: "updated",
+          performed_at: now,
+        },
+      ],
+      { transaction }
+    );
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      error: false,
+      message: "E-log closed successfully.",
+      is_provision_locked: true,
+      provision_justification: justification,
+    });
+  } catch (error) {
+    await transaction.rollback();
+    console.error("closeEffectiveElog error:", error);
+    return res.status(500).json({
+      error: true,
+      message: error.message || "Failed to close e-log.",
+    });
   }
 };

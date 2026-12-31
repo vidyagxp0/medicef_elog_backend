@@ -12,6 +12,7 @@ const { DataTypes } = require("sequelize");
 const initWorkflowTransitions = require("./models/script/initWorkflowTransitions");
 const inituserRolesSync = require("./models/script/userRolesSync");
 const { startSessionReaper } = require("./utils/sessionManager");
+const formModelRegistry = require("./utils/formModelRegistry");
 
 const config = require("./config/config.json");
 
@@ -218,6 +219,42 @@ const ensureBurkholCepaciaColumn = async () => {
   }
 };
 
+const ensureProvisionCloseColumns = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const seenTables = new Set();
+
+    for (const entry of Object.values(formModelRegistry)) {
+      const FormModel = entry?.form;
+      if (!FormModel || typeof FormModel.getTableName !== "function") continue;
+      const tableInfo = FormModel.getTableName();
+      const tableName =
+        typeof tableInfo === "string" ? tableInfo : tableInfo.tableName;
+      if (!tableName || seenTables.has(tableName)) continue;
+      seenTables.add(tableName);
+
+      const tableDescription = await queryInterface.describeTable(tableName);
+      if (!tableDescription.provision_justification) {
+        await queryInterface.addColumn(tableName, "provision_justification", {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        });
+        console.log(`Added provision_justification column to ${tableName}`);
+      }
+      if (!tableDescription.is_provision_locked) {
+        await queryInterface.addColumn(tableName, "is_provision_locked", {
+          type: DataTypes.BOOLEAN,
+          defaultValue: false,
+        });
+        console.log(`Added is_provision_locked column to ${tableName}`);
+      }
+    }
+  } catch (error) {
+    console.error("Provision close columns migration error:", error.message);
+    throw error;
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -229,6 +266,7 @@ const startServer = async () => {
     await ensureDifferentialPressureCheckedAtColumn();
     await ensureTemperatureCheckedAtColumn();
     await ensureUserSessionColumns();
+    await ensureProvisionCloseColumns();
     await ensureBurkholCepaciaColumn();
     await initWorkflowTransitions();
     await inituserRolesSync();

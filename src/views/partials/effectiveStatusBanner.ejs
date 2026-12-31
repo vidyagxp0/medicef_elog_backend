@@ -1,0 +1,71 @@
+<%
+  const _isRevisionLocked =
+    reportData?.is_revision_locked === true ||
+    reportData?.is_revision_locked === 1 ||
+    reportData?.is_revision_locked === "1";
+  const _isProvisionLocked =
+    reportData?.is_provision_locked === true ||
+    reportData?.is_provision_locked === 1 ||
+    reportData?.is_provision_locked === "1";
+  const _revNumber = Number(reportData?.revision_number || 0);
+  const _parentFormId = reportData?.revision_of_form_id ?? reportData?.parent_record_id ?? null;
+  const _parentRecordName = String(reportData?.parentRecordName || "").trim();
+  const _parentRecordNumber = _parentFormId
+    ? (_parentRecordName
+        ? _parentRecordName + "/" + String(_parentFormId).padStart(4, "0")
+        : String(_parentFormId).padStart(4, "0"))
+    : "Not Applicable";
+  const _closeReason = String(reportData?.provision_justification || "").trim();
+  const _revReason = String(reportData?.revision_justification || "").trim();
+
+  let _statusLabel = "Active";
+  let _statusBg = "#ecfdf5";
+  let _statusColor = "#047857";
+  let _statusBorder = "#a7f3d0";
+
+  if (_isRevisionLocked) {
+    _statusLabel = "Revised / Closed";
+    _statusBg = "#fffbeb";
+    _statusColor = "#b45309";
+    _statusBorder = "#fde68a";
+  } else if (_isProvisionLocked) {
+    _statusLabel = "Closed";
+    _statusBg = "#f1f5f9";
+    _statusColor = "#334155";
+    _statusBorder = "#cbd5e1";
+  }
+%>
+<div style="box-sizing: border-box; margin: 0 0 12px 0; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 11px; line-height: 1.4; background: #ffffff; page-break-inside: avoid;">
+  <div style="display: flex; align-items: stretch; background: #f8fafc;">
+    <div style="box-sizing: border-box; flex: 1; padding: 7px 12px; border-right: 1px solid #cbd5e1; display: flex; align-items: center; gap: 6px;">
+      <strong style="color: #0f172a; white-space: nowrap;">E-Log Status:</strong>
+      <span style="display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 10.5px; line-height: 1.3; background: <%= _statusBg %>; color: <%= _statusColor %>; border: 1px solid <%= _statusBorder %>; white-space: nowrap;">
+        <%= _statusLabel %>
+      </span>
+    </div>
+    <div style="box-sizing: border-box; flex: 1; padding: 7px 12px; border-right: 1px solid #cbd5e1; display: flex; align-items: center; gap: 6px;">
+      <strong style="color: #0f172a; white-space: nowrap;">Version:</strong>
+      <span style="color: #334155; font-weight: 500; white-space: nowrap;">
+        <%= _revNumber > 0 ? "Rev " + _revNumber : "Rev 0 (Original)" %>
+      </span>
+    </div>
+    <div style="box-sizing: border-box; flex: 1; padding: 7px 12px; display: flex; align-items: center; gap: 6px;">
+      <strong style="color: #0f172a; white-space: nowrap;">Parent Record No.:</strong>
+      <span style="color: #334155; font-weight: 500; white-space: nowrap;">
+        <%= _parentRecordNumber %>
+      </span>
+    </div>
+  </div>
+  <% if (_isProvisionLocked || _closeReason) { %>
+  <div style="box-sizing: border-box; padding: 7px 12px; border-top: 1px solid #cbd5e1; background: #f0fdf4; display: flex; align-items: flex-start; gap: 6px;">
+    <strong style="color: #14532d; white-space: nowrap;">Reason for Closing:</strong>
+    <span style="color: #1e293b; white-space: pre-wrap; word-break: break-word;"><%= _closeReason || "Not Provided" %></span>
+  </div>
+  <% } %>
+  <% if (_isRevisionLocked || _revReason) { %>
+  <div style="box-sizing: border-box; padding: 7px 12px; border-top: 1px solid #cbd5e1; background: #fffbeb; display: flex; align-items: flex-start; gap: 6px;">
+    <strong style="color: #92400e; white-space: nowrap;">Revision Justification:</strong>
+    <span style="color: #1e293b; white-space: pre-wrap; word-break: break-word;"><%= _revReason || "Not Provided" %></span>
+  </div>
+  <% } %>
+</div>

@@ -160,7 +160,15 @@ const AhuOperationForm = sequelize.define("AhuOperationForm", {
     model: WorkflowState,
     key: "id"
   }
-  }
+  },
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
   });
 
 AhuOperationForm.belongsTo(Department, { foreignKey: "department_id" });

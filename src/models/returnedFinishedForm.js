@@ -167,8 +167,16 @@ workflow_state_id: {
     model: WorkflowState,
     key: "id"
   }
-}
-});
+},
+    provision_justification: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    is_provision_locked: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+  });
 
 ReturnedFinishedForm.belongsTo(Department, { foreignKey: "department_id" });
 Department.hasMany(ReturnedFinishedForm, { foreignKey: "department_id" });
