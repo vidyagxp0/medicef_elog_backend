@@ -65,6 +65,7 @@ const SEARCHABLE_FIELDS = {
   },
   16: { type: "form", field: "equipmentID", targetKey: "equipmentID" },
   18: { type: "form", field: "dispensingBoothID", targetKey: "equipmentID" },
+  27: { type: "form", field: "samplingBoothID", targetKey: "equipmentID" },
   23: { type: "form", field: "balanceIdNo", targetKey: "instrumentID" },
   24: { type: "form", field: "identificationNo", targetKey: "instrumentID" },
   25: { type: "form", field: "instrumentID", targetKey: "instrumentID" },

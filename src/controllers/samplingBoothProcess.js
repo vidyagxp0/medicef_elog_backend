@@ -425,7 +425,7 @@ exports.EditSamplingBooth = async (req, res) => {
     reviewerData,
     reviewer_id,
     approver_id,
-    DispensingBoothRecords,
+    SamplingBoothRecords,
     esignInput,
     password,
     initiatorComment,
@@ -718,11 +718,11 @@ const isEmptyAuditValue = (value) => {
     // Update / Create Temperature Records (NO DELETE)
 
     if (
-      Array.isArray(DispensingBoothRecords) &&
-      DispensingBoothRecords.length > 0
+      Array.isArray(SamplingBoothRecords) &&
+      SamplingBoothRecords.length > 0
     ) {
       const seenNewUniqueIds = new Set();
-      for (const record of DispensingBoothRecords) {
+      for (const record of SamplingBoothRecords) {
         if (record.record_id) {
   // UPDATE existing row
 
@@ -735,7 +735,7 @@ const isEmptyAuditValue = (value) => {
   });
 
   if (!existingRecord) {
-    throw new Error(`Dispensing booth record not found: ${record.record_id}`);
+    throw new Error(`Sampling booth record not found: ${record.record_id}`);
   }
 
   const recordFields = {
@@ -759,8 +759,8 @@ const isEmptyAuditValue = (value) => {
     sbc_doneby: record?.sbc_doneby,
     sbc_verifiedby: record?.sbc_verifiedby,
     checked_by: record?.checked_by,
-    checked_at_doneBy:record?.checked_at_DoneBy,
-    checked_at_checkedBy:record?.checked_at_checkedBy,
+    checked_at_doneBy: record?.checked_at_doneBy ?? record?.checked_at_DoneBy,
+    checked_at_checkedBy: record?.checked_at_checkedBy,
     remarks: record?.remarks,
   };
 
@@ -805,8 +805,8 @@ const isEmptyAuditValue = (value) => {
       sbc_doneby: record?.sbc_doneby,
       sbc_verifiedby: record?.sbc_verifiedby,
       checked_by: record?.checked_by,
-      checked_at_doneBy:record?.checked_at_DoneBy,
-      checked_at_checkedBy:record?.checked_at_checkedBy,
+      checked_at_doneBy: record?.checked_at_doneBy ?? record?.checked_at_DoneBy,
+      checked_at_checkedBy: record?.checked_at_checkedBy,
       remarks: record?.remarks,
     },
     {
@@ -844,8 +844,8 @@ const isEmptyAuditValue = (value) => {
     sbc_verifiedby: record?.sbc_verifiedby,
     checked_by: record?.checked_by,
     remarks: record?.remarks,
-    checked_at_doneBy:record?.checked_at_DoneBy,
-    checked_at_checkedBy:record?.checked_at_checkedBy,
+    checked_at_doneBy: record?.checked_at_doneBy ?? record?.checked_at_DoneBy,
+    checked_at_checkedBy: record?.checked_at_checkedBy,
     done_by_id: req.user.userId
   };
 
@@ -1419,7 +1419,7 @@ exports.blankReport = async (req, res) => {
 
     const blankRows = Array(reportData?.blankRows);
 
-    const data = reportData?.DispensingBoothRecords?.map((record) => ({
+    const data = reportData?.SamplingBoothRecords?.map((record) => ({
       unique_id: record?.unique_id || "",
       remarks: record?.remarks || "",
       checked_by: record?.checked_by || "",
