@@ -160,6 +160,11 @@ const DPMonitoringForm = sequelize.define("DPMonitoringForm", {
     allowNull: true,
   },
 
+  limitData: {
+    type: DataTypes.JSON,
+    allowNull: true,
+  },
+  
   workflow_state_id: {
   type: DataTypes.INTEGER,
   allowNull:false,

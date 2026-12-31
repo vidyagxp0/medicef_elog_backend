@@ -30,7 +30,7 @@ router.post(
   "/create",
   Auth.checkUserJwtToken,
   upload.any(),
-  Auth.authorizeUserRole(18, 1),
+  Auth.authorizeUserRole(27, 1),
   SamplingBoothProcess.InsertSamplingBooth
 );
 

@@ -54,6 +54,10 @@ const AreaCleaningRecord = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    rackCleaning: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
     riserGrills: {
       type: DataTypes.STRING,
       allowNull: false,
