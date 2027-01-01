@@ -771,6 +771,52 @@ const ensureSamplingBoothRecordTable = async () => {
   }
 };
 
+const ensureRackCleaningColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "AreaCleaningRecords"; // Add table name later
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+    if (!tableDescription.rackCleaning) {
+      await queryInterface.addColumn(tableName, "rackCleaning", {
+        type: DataTypes.STRING,
+        allowNull: false,
+      });
+      console.log(`Added burkhol_cepacia column to ${tableName}`);
+    }
+  } catch (error) {
+    console.error("Burkhol cepacia column migration error:", error.message);
+    throw error;
+  }
+};
+
+
+const ensureLimitDataColumn = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+    const tableName = "DPMonitoringForms"; // Add table name later
+
+    const tableDescription = await queryInterface.describeTable(tableName);
+
+  //   limitData: {
+  //   type: DataTypes.JSON,
+  //   allowNull: true,
+  // },
+
+    if (!tableDescription.limitData) {
+      await queryInterface.addColumn(tableName, "limitData", {
+        type: DataTypes.JSON,
+        allowNull: true,
+      });
+      console.log(`Added LimitData column to ${tableName}`);
+    }
+  } catch (error) {
+    console.error("Limit Data column migration error:", error.message);
+    throw error;
+  }
+};
+
 const startServer = async () => {
   try {
     await connectToDB();
@@ -790,6 +836,8 @@ const startServer = async () => {
     await ensureSamplingBoothFormTable();
     await ensureSamplingBoothRecordTable();
     await ensureSamplingBoothAuditTrailTable();
+    await ensureRackCleaningColumn();
+    await ensureLimitDataColumn();
 
     server.listen(config.development.PORT, "0.0.0.0", () => {
       console.log("Server is running at port: " + config.development.PORT);

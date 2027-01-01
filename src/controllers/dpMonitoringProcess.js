@@ -70,9 +70,11 @@ exports.InsertDPMonitoring = async (req, res) => {
     revision_of_form_id,
     parentRecordName,
     revision_justification,
+    limitData2
   } = req.body;
+  console.log("LimitData2",limitData2)
 
-
+  const normalizedLimitData = parseIfString(limitData2, null);
   if (!description) {
     return res
       .status(400)
@@ -232,6 +234,7 @@ if (isRevision) {
         reviewerData: reviewerData,
         reviewer_id: reviewer_id,
         approver_id: approver_id,
+        limitData: normalizedLimitData,
         initiatorAttachment: getElogDocsUrl(initiatorAttachment),
         additionalAttachment: getElogDocsUrl(additionalAttachment),
         initiatorComment: initiatorComment,
@@ -267,6 +270,7 @@ if (isRevision) {
       departmentName,
       area_name,
       room_id,
+      limitData: normalizedLimitData,
       reviewer: reviewerNames,
       approver: (await getUserById(approver_id))?.name,
       initiatorComment,
