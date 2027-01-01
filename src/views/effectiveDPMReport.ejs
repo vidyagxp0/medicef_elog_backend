@@ -104,6 +104,33 @@
     year: "numeric",
     }).replace(/\//g, "-");
     };
+    const parseLimitData = (val) => {
+      if (!val) return {};
+      if (typeof val === "object") return val;
+      try {
+        const parsed = JSON.parse(val);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    };
+    const limitObj = parseLimitData(reportData?.limitData ?? reportData?.limitData2);
+    const hasVal = (v) => v !== undefined && v !== null && String(v).trim() !== "";
+    const formatLimitRange = (lower, upper) => {
+      const hasL = hasVal(lower);
+      const hasU = hasVal(upper);
+      if (hasL && hasU) return `(${lower} to ${upper})`;
+      if (hasL) return `(Min: ${lower})`;
+      if (hasU) return `(Max: ${upper})`;
+      return "";
+    };
+    const hasAnyFilterLimit =
+      hasVal(limitObj.preFilterLowerLimitdp) ||
+      hasVal(limitObj.preFilterUpperLimitdp) ||
+      hasVal(limitObj.fineFilterLowerLimitdp1) ||
+      hasVal(limitObj.fineFilterUpperLimitdp1) ||
+      hasVal(limitObj.fineFilterLowerLimitdp2) ||
+      hasVal(limitObj.fineFilterUpperLimitdp2);
     %>
 
     <!-- ================= DETAILS ================= -->
@@ -138,6 +165,37 @@
       </tbody>
     </table>
 
+    <!-- ================= FILTER LIMITS ================= -->
+    <% if (hasAnyFilterLimit) { %>
+      <h2 class="heading">DP Monitoring Filter Limits</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Filter</th>
+            <th>Lower Limit</th>
+            <th>Upper Limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pre Filter (EU4-10µ)</td>
+            <td><%= hasVal(limitObj.preFilterLowerLimitdp) ? limitObj.preFilterLowerLimitdp : "NA" %></td>
+            <td><%= hasVal(limitObj.preFilterUpperLimitdp) ? limitObj.preFilterUpperLimitdp : "NA" %></td>
+          </tr>
+          <tr>
+            <td>Fine Filter (EU6-5µ)</td>
+            <td><%= hasVal(limitObj.fineFilterLowerLimitdp1) ? limitObj.fineFilterLowerLimitdp1 : "NA" %></td>
+            <td><%= hasVal(limitObj.fineFilterUpperLimitdp1) ? limitObj.fineFilterUpperLimitdp1 : "NA" %></td>
+          </tr>
+          <tr>
+            <td>Fine Filter (EU7/EU8 - 3µ/1µ)</td>
+            <td><%= hasVal(limitObj.fineFilterLowerLimitdp2) ? limitObj.fineFilterLowerLimitdp2 : "NA" %></td>
+            <td><%= hasVal(limitObj.fineFilterUpperLimitdp2) ? limitObj.fineFilterUpperLimitdp2 : "NA" %></td>
+          </tr>
+        </tbody>
+      </table>
+    <% } %>
+
     <!-- ================= RECORDS ================= -->
     <h2 class="heading">DP Monitoring Across Filters Records</h2>
 
@@ -157,9 +215,9 @@
           <th rowspan="2">Remarks</th>
         </tr>
         <tr>
-            <th> Pre Filter<br>(EU4-10µ)<br>(5 to 10)</th>
-            <th>Fine Filter<br>(EU6-5µ)<br>(7 to 20)</th>
-            <th>Fine Filter-<br>(EU7/EU8 -<br>3µ/1µ)<br>(8 to 20)</th>
+            <th>Pre Filter<br>(EU4-10µ)<% const preRange = formatLimitRange(limitObj.preFilterLowerLimitdp, limitObj.preFilterUpperLimitdp); if (preRange) { %><br><%= preRange %><% } %></th>
+            <th>Fine Filter<br>(EU6-5µ)<% const fine1Range = formatLimitRange(limitObj.fineFilterLowerLimitdp1, limitObj.fineFilterUpperLimitdp1); if (fine1Range) { %><br><%= fine1Range %><% } %></th>
+            <th>Fine Filter-<br>(EU7/EU8 -<br>3µ/1µ)<% const fine2Range = formatLimitRange(limitObj.fineFilterLowerLimitdp2, limitObj.fineFilterUpperLimitdp2); if (fine2Range) { %><br><%= fine2Range %><% } %></th>
         </tr>
       </thead>
 

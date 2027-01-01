@@ -113,7 +113,7 @@ h1 {
   <%- include('./partials/effectiveStatusBanner', { reportData }) %>
 
   <% const formatDateOnly=(date)=> {
-    if (!date) return "Not Applicable";
+    if (!date) return "NA";
     return new Date(date).toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "2-digit",
@@ -136,31 +136,31 @@ h1 {
         <tr>
           <td class="label">Area Name</td>
           <td class="value">
-            <%= reportData?.area_name || "Not Applicable" %>
+            <%= reportData?.area_name || "NA" %>
           </td>
         </tr>
         <tr>
           <td class="label">Room ID</td>
           <td class="value">
-            <%= reportData?.room_id || "Not Applicable" %>
+            <%= reportData?.room_id || "NA" %>
           </td>
         </tr>
         <!-- <tr>
           <td class="label">Month</td>
           <td class="value">
-            <%= reportData?.month || "Not Applicable" %>
+            <%= reportData?.month || "NA" %>
           </td>
         </tr>
         <tr>
           <td class="label">Year</td>
           <td class="value">
-            <%= reportData?.year || "Not Applicable" %>
+            <%= reportData?.year || "NA" %>
           </td>
         </tr> -->
         <tr>
           <td class="label">Department</td>
           <td class="value">
-            <%= reportData?.departmentName || "Not Applicable" %>
+            <%= reportData?.departmentName || "NA" %>
           </td>
         </tr>
       </tbody>
@@ -182,6 +182,7 @@ h1 {
       <th rowspan="2">Ceiling</th>
       <th rowspan="2">Light Fixtures</th>
       <th rowspan="2">Walls</th>
+      <th rowspan="2">Rack Cleaning</th>
       <th rowspan="2">Riser Grills</th>
       <th rowspan="2">Door & Door Closer</th>
       <th rowspan="2">Electric Fixtures</th>
@@ -201,23 +202,24 @@ h1 {
     <% reportData.AreaCleaningRecords.forEach((record, index) => { %>
     <tr>
       <td><%= index + 1 %></td>
-      <td><%= record?.unique_id || "Not Applicable" %></td>
+      <td><%= record?.unique_id || "NA" %></td>
       <td><%= formatDateOnly(record?.date) %></td>
-      <td><%= record?.fromTime || "Not Applicable" %></td>
-      <td><%= record?.toTime || "Not Applicable" %></td>
-      <td><%= record?.cleaningAgent || "Not Applicable" %></td>
-      <td><%= record?.disinfectantUsed || "Not Applicable" %></td>
-      <td><%= record?.ceiling || "Not Applicable" %></td>
-      <td><%= record?.lightFixtures || "Not Applicable" %></td>
-      <td><%= record?.walls || "Not Applicable" %></td>
-      <td><%= record?.riserGrills || "Not Applicable" %></td>
-      <td><%= record?.doorCloser || "Not Applicable" %></td>
-      <td><%= record?.electricFixtures || "Not Applicable" %></td>
-      <td><%= record?.viewingGlassPanel || "Not Applicable" %></td>
-      <td><%= record?.floorCoving || "Not Applicable" %></td>
-      <td><%= record?.done_by || "Not Applicable" %></td>
-      <td><%= record?.reviewed_by || "Not Applicable" %></td>
-      <td><%= record?.remarks || "Not Applicable" %></td>
+      <td><%= record?.fromTime || "NA" %></td>
+      <td><%= record?.toTime || "NA" %></td>
+      <td><%= record?.cleaningAgent || "NA" %></td>
+      <td><%= record?.disinfectantUsed || "NA" %></td>
+      <td><%= record?.ceiling || "NA" %></td>
+      <td><%= record?.lightFixtures || "NA" %></td>
+      <td><%= record?.walls || "NA" %></td>
+      <td><%= record?.rackCleaning || "NA" %></td>
+      <td><%= record?.riserGrills || "NA" %></td>
+      <td><%= record?.doorCloser || "NA" %></td>
+      <td><%= record?.electricFixtures || "NA" %></td>
+      <td><%= record?.viewingGlassPanel || "NA" %></td>
+      <td><%= record?.floorCoving || "NA" %></td>
+      <td><%= record?.done_by || "NA" %></td>
+      <td><%= record?.reviewed_by || "NA" %></td>
+      <td><%= record?.remarks || "NA" %></td>
     </tr>
     <% }) %>
   </tbody>
@@ -240,7 +242,7 @@ h1 {
                       View File
                     </a>
                     <% } else { %>
-                      Not Applicable
+                      NA
                       <% } %>
                 </td>
               </tr>
@@ -248,7 +250,7 @@ h1 {
               <tr>
                 <th>Additional Info</th>
                 <td>
-                  <%= reportData?.additionalInfo || "Not Applicable" %>
+                  <%= reportData?.additionalInfo || "NA" %>
                 </td>
               </tr>
             </table>

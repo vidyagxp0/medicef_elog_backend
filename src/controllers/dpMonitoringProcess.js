@@ -361,7 +361,14 @@ exports.EditDPMonitoring = async (req, res) => {
     initiatorComment,
     initiatorDeclaration,
     additionalInfo,
+    limitData,
+    limitData2,
   } = req.body;
+
+  const normalizedLimitData =
+    limitData2 !== undefined || limitData !== undefined
+      ? parseIfString(limitData2 ?? limitData, null)
+      : undefined;
 
   // Check for required fields and provide specific error messages
 
@@ -660,6 +667,9 @@ pushEffectiveAudit(
 
 
     // Update the form details
+    if (normalizedLimitData !== undefined) {
+      pushEffectiveAudit("limitData", form.limitData, normalizedLimitData);
+    }
     await form.update(
       {
         department_id,
@@ -670,6 +680,10 @@ pushEffectiveAudit(
         reviewer_id,
         reviewerData,
         approver_id,
+        limitData:
+          normalizedLimitData !== undefined
+            ? normalizedLimitData
+            : form.limitData,
         initiatorAttachment: initiatorAttachment
         ? getElogDocsUrl(initiatorAttachment)
         : form.initiatorAttachment,
