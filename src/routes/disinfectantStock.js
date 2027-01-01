@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middlewares/authentication");
-const DisinfectantStockProcess = require("../controllers/DisinfectantStockProcess");
+const DisinfectantStockProcess = require("../controllers/disinfectantStockProcess");
 const multer = require("multer");
 const path = require("path");
 

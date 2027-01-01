@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middlewares/authentication");
-const AutoclaveSterelizationProcess = require("../controllers/AutoclaveSterelizationProcess");
+const AutoclaveSterelizationProcess = require("../controllers/autoclaveSterelizationProcess");
 const multer = require("multer");
 const path = require("path");
 

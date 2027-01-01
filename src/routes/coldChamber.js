@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middlewares/authentication");
-const ColdChamberProcess = require("../controllers/ColdChamberProcess");
+const ColdChamberProcess = require("../controllers/coldChamberProcess");
 const multer = require("multer");
 const path = require("path");
 

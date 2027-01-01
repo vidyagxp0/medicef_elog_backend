@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middlewares/authentication");
-const DailyCalibrationProcess = require("../controllers/dailyCalibrationProcess");
+const DailyCalibrationProcess = require("../controllers/dailycalibrationProcess");
 const multer = require("multer");
 const path = require("path");
 // console.log(DailyCalibrationProcess);

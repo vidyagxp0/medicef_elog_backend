@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middlewares/authentication");
-const DispensingBoothProcess = require("../controllers/DispensingBoothProcess");
+const DispensingBoothProcess = require("../controllers/dispensingBoothProcess");
 const multer = require("multer");
 const path = require("path");
 
